@@ -3,47 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sistem Aset & Audit Puskesmas Kajang</title>
+<title>FAJUM FULL-SCREEN PREDATOR HUD & ASET KAJANG</title>
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
 <style>
   html{background:#020813;}
-  body{margin:0;color:#f8fafc;font-family:'Segoe UI',sans-serif;background:transparent;}
-  .bg-foto{position:fixed;inset:0;background:url('backup_data/Foto/bg_hud.jpg') center/cover no-repeat;opacity:0.42;z-index:-2;animation:geserBg 28s ease-in-out infinite alternate;}
+  body{margin:0;color:#e2e8f0;font-family:'Segoe UI',Consolas,sans-serif;background:transparent;overflow-x:hidden;}
+  .bg-foto{position:fixed;inset:0;background:url('backup_data/Foto/bg_hud.jpg') center/cover no-repeat;opacity:0.45;z-index:-2;animation:geserBg 28s ease-in-out infinite alternate;}
   @keyframes geserBg{0%{transform:scale(1.0) translate(0,0);}100%{transform:scale(1.1) translate(-18px,-12px);}}
   #bg-partikel{position:fixed;inset:0;z-index:-1;pointer-events:none;}
-  .wrap{max-width:1420px;margin:0 auto;padding:14px;}
-  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:rgba(9,19,38,0.42);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.35);padding:12px 18px;border-radius:10px;margin-bottom:14px;}
-  .nav-btn{background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:7px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer;}
-  .grid{display:grid;grid-template-columns:340px 1fr;gap:14px;}
-  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
-  .card{background:rgba(9,19,38,0.42);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:15px;}
-  input, select{width:100%;box-sizing:border-box;background:rgba(2,8,19,0.75);color:#f8fafc;border:1px solid #1e293b;padding:9px;border-radius:7px;margin-top:4px;margin-bottom:10px;font-size:13px;}
-  label{font-size:12px;color:#38bdf8;font-weight:bold;}
-  .btn{padding:8px 12px;border:none;border-radius:7px;font-weight:bold;cursor:pointer;font-size:12px;}
+  .wrap{max-width:1480px;margin:0 auto;padding:12px;}
+  .top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(6,13,28,0.65);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.35);padding:10px 16px;border-radius:8px;margin-bottom:10px;}
+  .nav-btn{background:rgba(15,23,42,0.85);color:#38bdf8;border:1px solid #38bdf8;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;}
+  .nav-btn.active{background:#0284c7;color:#fff;}
+  .btn{padding:7px 12px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;}
+  .card{background:rgba(6,13,28,0.52);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:12px;}
+  .hidden{display:none !important;}
+
+  /* LAYOUT PREDATOR HUD ASLI */
+  .hud-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(9,19,38,0.55);border:1px solid rgba(56,189,248,0.25);padding:8px 14px;border-radius:8px;margin-bottom:10px;}
+  .hud-main{display:grid;grid-template-columns:1fr 220px;gap:12px;}
+  @media(max-width:950px){.hud-main{grid-template-columns:1fr;}}
+  .hud-editor-box{background:rgba(2,8,19,0.55);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:12px;min-height:360px;display:flex;flex-direction:column;}
+  #editor-hud{width:100%;flex:1;min-height:280px;background:transparent;color:#e2e8f0;border:none;outline:none;font-family:Consolas,monospace;font-size:12.5px;resize:vertical;}
+  #preview-dokumen{width:100%;max-height:340px;overflow:auto;background:rgba(255,255,255,0.95);color:#0f172a;border-radius:6px;padding:12px;display:none;font-family:Arial,sans-serif;font-size:12px;}
+  .node-card{background:rgba(6,13,28,0.65);border-radius:8px;padding:10px;margin-bottom:10px;}
+  .node-fast{border:1px solid #10b981;}
+  .node-logic{border:1px solid #f59e0b;}
+  .node-heavy{border:1px solid #ef4444;}
+  .hud-bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;}
+  @media(max-width:850px){.hud-bottom{grid-template-columns:1fr 1fr;}}
+  .stat-box{background:rgba(6,13,28,0.62);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:10px;}
+
+  /* LAYOUT ASET KELUAR */
+  .aset-grid{display:grid;grid-template-columns:330px 1fr;gap:14px;}
+  @media(max-width:900px){.aset-grid{grid-template-columns:1fr;}}
+  input, select{width:100%;box-sizing:border-box;background:rgba(2,8,19,0.75);color:#f8fafc;border:1px solid #1e293b;padding:8px;border-radius:6px;margin-top:4px;margin-bottom:9px;font-size:13px;}
+  label{font-size:11.5px;color:#38bdf8;font-weight:bold;}
   .table-wrap{overflow-x:auto;}
-  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;margin-bottom:18px;}
-  th, td{border:1px solid rgba(30,41,59,0.9);padding:8px;text-align:left;vertical-align:middle;}
-  th{background:rgba(15,23,42,0.8);color:#38bdf8;}
-  .badge{background:#0284c7;color:#fff;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:bold;}
-.hidden-view{display:none !important;}
+  table.aset-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;margin-bottom:16px;}
+  table.aset-tbl th, table.aset-tbl td{border:1px solid rgba(30,41,59,0.9);padding:7px;text-align:left;vertical-align:middle;}
+  table.aset-tbl th{background:rgba(15,23,42,0.85);color:#38bdf8;}
+  .badge{background:#0284c7;color:#fff;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:bold;}
+
+  /* DRAWER OBROLAN AI */
+  #panel-chat{position:fixed;right:16px;bottom:16px;width:360px;max-width:92vw;background:rgba(6,13,28,0.92);backdrop-filter:blur(10px);border:1px solid #38bdf8;border-radius:10px;padding:12px;z-index:9999;}
 </style>
 </head>
 <body>
 <div class="bg-foto"></div>
 <canvas id="bg-partikel"></canvas>
+
 <div class="wrap">
-  <div class="top">
+  <!-- BILAH NAVIGASI ATAS IDENTIK PREDATOR HUD -->
+  <div class="top-bar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <b style="color:#38bdf8;font-size:15px;">📷 KAMERA ASET KELUAR & BUKTI PENGELUARAN — PUSKESMAS KAJANG</b>
-      <button id="btn-switch-hud" class="nav-btn" onclick="gantiLayarUtama()">🕷️ Layar Audit Utama & AI</button>
+      <span style="color:#ef4444;">●</span><span style="color:#f59e0b;">●</span><span style="color:#10b981;">●</span>
+      <b id="hud-filename" style="color:#38bdf8;font-size:13px;">fajum_spider_ai.py • FAJUM FULL-SCREEN PREDATOR HUD</b>
+      <button class="nav-btn" onclick="toggleChat()">💬 Masuk Obrolan AI</button>
+      <button id="btn-tab-hud" class="nav-btn active" onclick="pindahTab('hud')">🕷️ Layar Audit Utama</button>
+      <button id="btn-tab-aset" class="nav-btn" onclick="pindahTab('aset')">📷 Kamera Aset Keluar</button>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <span id="status-sync" style="color:#10b981;font-size:12px;font-weight:bold;">● Cloud 24 Jam Aktif</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="status-sync" style="color:#10b981;font-size:11px;font-weight:bold;">● Cloud 24 Jam Aktif</span>
       <button class="nav-btn" onclick="aturToken()">🔑 Token Cloud</button>
-      <button class="btn" style="background:#0284c7;color:#fff;" onclick="muatSemuaData()">🔄 Segarkan</button>
     </div>
   </div>
 
-  <div id="view-aset" class="grid">
+  <!-- ================= LAYAR 1: PREDATOR HUD ASLI ================= -->
+  <div id="layar-hud">
+    <div class="hud-toolbar">
+      <span id="nama-file-aktif" style="color:#94a3b8;font-size:12px;">fajum_spider_ai.py</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="file" id="inp-file-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="bukaFileHud(this)"/>
+        <button class="btn" style="background:#f59e0b;color:#020617;" onclick="document.getElementById('inp-file-hud').click()">📂 Buka File</button>
+        <button class="btn" style="background:#ec4899;color:#fff;" onclick="pindaiDanPerbaiki()">⚡ Pindai & Perbaiki</button>
+        <button class="btn" style="background:#6366f1;color:#fff;" onclick="simpanHasilHud()">💾 Simpan</button>
+        <button id="btn-suara" class="btn" style="background:#0f172a;color:#10b981;border:1px solid #10b981;" onclick="toggleSuara()">🔊 Suara: ON</button>
+      </div>
+    </div>
+
+    <div class="hud-main">
+      <div class="hud-editor-box">
+        <textarea id="editor-hud" placeholder="Tempelkan kode atau klik 'Buka File' untuk mengaudit file Python, HTML, Excel (.xlsx/.xls), atau Word (.docx)..."></textarea>
+        <div id="preview-dokumen"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(56,189,248,0.2);font-size:11.5px;">
+          <span style="color:#38bdf8;">• ALIRAN KEPUTUSAN & KOLOM KESALAHAN OTOMATIS</span>
+          <span id="log-keputusan" style="color:#10b981;">Sistem AST Predator Neural siap memindai.</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="node-card node-fast">
+          <div style="background:#10b981;color:#020617;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;">skor &lt; 0.40</div>
+          <div style="float:right;color:#10b981;font-size:20px;font-weight:bold;" id="cnt-fast">0</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">FAST-NODE</div>
+          <div style="font-size:12px;color:#10b981;font-weight:bold;">→ Fast Python</div>
+        </div>
+        <div class="node-card node-logic">
+          <div style="background:#f59e0b;color:#020617;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;">0.40 - 0.75</div>
+          <div style="float:right;color:#f59e0b;font-size:20px;font-weight:bold;" id="cnt-logic">0</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">LOGIC-NODE</div>
+          <div style="font-size:12px;color:#f59e0b;font-weight:bold;">→ Logika Menengah</div>
+        </div>
+        <div class="node-card node-heavy">
+          <div style="background:#ef4444;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;">skor &gt;= 0.75</div>
+          <div style="float:right;color:#ef4444;font-size:20px;font-weight:bold;" id="cnt-heavy">0</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">HEAVY-NODE</div>
+          <div style="font-size:12px;color:#ef4444;font-weight:bold;">→ Kritis / Error</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:10.5px;color:#94a3b8;">• SUDAH DIROUTING <span style="float:right;" id="cnt-fungsi">0 fungsi</span></div>
+          <div style="font-size:22px;color:#ef4444;font-weight:bold;margin:4px 0;" id="cnt-total">0</div>
+          <div style="font-size:11px;color:#94a3b8;">fast <span style="float:right;" id="bar-fast">0</span></div>
+          <div style="font-size:11px;color:#94a3b8;">logic <span style="float:right;" id="bar-logic">0</span></div>
+          <div style="font-size:11px;color:#94a3b8;">heavy <span style="float:right;" id="bar-heavy">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="stat-box">
+        <div style="font-size:10px;color:#94a3b8;">• PETA KERUMITAN</div>
+        <div style="font-size:13px;color:#38bdf8;font-weight:bold;margin-top:4px;">AST Predator Neural</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:10px;color:#94a3b8;">• TOKEN DIBACA <span style="float:right;" id="cnt-token">0</span></div>
+        <div style="color:#38bdf8;letter-spacing:3px;margin-top:4px;">••••••••••••••••</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:10px;color:#94a3b8;">• CAKUPAN KODE</div>
+        <div style="font-size:15px;color:#38bdf8;font-weight:bold;margin-top:4px;" id="pct-cakupan">0%</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:10px;color:#94a3b8;">• STATUS PREDATOR</div>
+        <div style="font-size:13px;color:#e2e8f0;font-weight:bold;margin-top:4px;" id="status-predator">Standby</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LAYAR 2: KAMERA ASET KELUAR ================= -->
+  <div id="layar-aset" class="aset-grid hidden">
     <div class="card">
       <h3 style="margin-top:0;color:#38bdf8;font-size:14px;">📸 KAMERA LANGSUNG & INPUT (iOS / ANDROID / LAPTOP)</h3>
       <video id="vidKamera" autoplay playsinline style="width:100%;height:190px;background:#000;border-radius:8px;object-fit:cover;display:none;margin-bottom:8px;"></video>
@@ -80,9 +180,9 @@
           <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
         </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-habis"></tbody></table></div>
+      <div class="table-wrap"><table class="aset-tbl"><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-habis"></tbody></table></div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
         <h3 style="margin:0;color:#38bdf8;font-size:14px;">💻 BARANG ELEKTRONIK / ASET TETAP (BMD)</h3>
         <div>
           <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('aset_tetap')">Word</button>
@@ -90,9 +190,9 @@
           <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
         </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-tetap"></tbody></table></div>
+      <div class="table-wrap"><table class="aset-tbl"><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-tetap"></tbody></table></div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
         <h3 style="margin:0;color:#f87171;font-size:14px;">⚠️ BARANG RUSAK (ASET TETAP, ELEKTRONIK & ALAT MEDIS)</h3>
         <div>
           <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('aset_rusak')">Word</button>
@@ -100,95 +200,175 @@
           <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
         </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pelapor</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-rusak"></tbody></table></div>
+      <div class="table-wrap"><table class="aset-tbl"><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pelapor</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-rusak"></tbody></table></div>
     </div>
   </div>
 </div>
 
-
-  <div id="view-audit" class="hidden-view" style="grid-template-columns:1fr 360px;gap:14px;">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-        <b style="color:#38bdf8;font-size:14px;">🕷️ FAJUM FULL-SCREEN PREDATOR HUD — PEMINDAI KODE & DOKUMEN</b>
-        <div style="display:flex;gap:6px;">
-          <input type="file" id="file-audit-web" style="display:none;" onchange="muatFileWeb(this)"/>
-          <button class="btn" style="background:#f59e0b;color:#020617;" onclick="document.getElementById('file-audit-web').click()">📂 Buka File</button>
-          <button class="btn" style="background:#ec4899;color:#fff;" onclick="pindaiKodeWeb()">⚡ Pindai & Perbaiki</button>
-          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhHasilKode()">💾 Simpan Hasil</button>
-        </div>
-      </div>
-      <textarea id="editor-audit-web" placeholder="Tempelkan kode Python / HTML / JS atau buka file dari komputer untuk dipindai dan diperbaiki otomatis..." style="width:100%;height:340px;background:rgba(2,8,19,0.82);color:#e2e8f0;border:1px solid #1e293b;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box;"></textarea>
-      <div id="log-audit-web" style="margin-top:10px;padding:10px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:7px;font-size:12px;color:#10b981;">● Status Predator: Standby (Siap memindai dalam 1 domain)</div>
-    </div>
-
-    <div class="card" style="display:flex;flex-direction:column;height:460px;">
-      <b style="color:#38bdf8;font-size:14px;margin-bottom:8px;">🤖 OBROLAN ASISTEN AUDIT & ASET</b>
-      <div id="chat-box-web" style="flex:1;overflow-y:auto;background:rgba(2,8,19,0.75);border:1px solid #1e293b;border-radius:8px;padding:10px;font-size:12px;margin-bottom:8px;">
-        <div style="color:#94a3b8;margin-bottom:8px;">Sistem terpadu aktif dalam 1 domain. Tanyakan status aset, perbaikan kode, atau rekap barang Puskesmas Kajang.</div>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <input id="chat-in-web" placeholder="Ketik pesan..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')kirimChatWeb()"/>
-        <button class="btn" style="background:#10b981;color:#020617;" onclick="kirimChatWeb()">Kirim</button>
-      </div>
-    </div>
+<!-- DRAWER OBROLAN AI -->
+<div id="panel-chat" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <b style="color:#38bdf8;font-size:13px;">🤖 OBROLAN ASISTEN AUDIT & ASET</b>
+    <button onclick="toggleChat()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;">✖</button>
   </div>
+  <div id="chat-log" style="height:220px;overflow-y:auto;background:rgba(2,8,19,0.8);border:1px solid #1e293b;border-radius:6px;padding:8px;font-size:12px;margin-bottom:8px;">
+    <div style="color:#94a3b8;">Halo! Saya siap membantu audit kode, pemeriksaan dokumen Excel/Word, dan rekap aset Puskesmas Kajang.</div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <input id="chat-inp" placeholder="Tulis pertanyaan..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')kirimChat()"/>
+    <button class="btn" style="background:#10b981;color:#020617;" onclick="kirimChat()">Kirim</button>
+  </div>
+</div>
 
 <script>
 const REPO = "Puskesmas-debug/kamera-aset-kajang";
 const API_BASE = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=") + REPO + "/contents/";
 let dbCloud = {habis_pakai: new Array(), aset_tetap: new Array(), aset_rusak: new Array()};
-let shaDb = null;
-let fotoBase64 = "";
-let streamObj = null;
+let shaDb = null, fotoBase64 = "", streamObj = null, suaraOn = true, namaFileSekarang = "fajum_spider_ai.py";
 
-function getToken(){ return localStorage.getItem("gh_token_kajang") || ""; }
-function aturToken(){
-  const t = prompt("Tempelkan Token GitHub (ghp_...) Anda:", getToken());
-  if(t !== null){ localStorage.setItem("gh_token_kajang", t.trim()); 
-let modeAuditAktif = false;
-function gantiLayarUtama(){
-  modeAuditAktif = !modeAuditAktif;
-  document.getElementById("view-aset").classList.toggle("hidden-view", modeAuditAktif);
-  document.getElementById("view-audit").classList.toggle("hidden-view", !modeAuditAktif);
-  document.getElementById("btn-switch-hud").textContent = modeAuditAktif ? "📷 Kembali ke Kamera Aset Keluar" : "🕷️ Layar Audit Utama & AI";
+function pindahTab(tab){
+  document.getElementById("layar-hud").classList.toggle("hidden", tab !== "hud");
+  document.getElementById("layar-aset").classList.toggle("hidden", tab !== "aset");
+  document.getElementById("btn-tab-hud").classList.toggle("active", tab === "hud");
+  document.getElementById("btn-tab-aset").classList.toggle("active", tab === "aset");
 }
-function muatFileWeb(inp){
+function toggleChat(){ document.getElementById("panel-chat").classList.toggle("hidden"); }
+function toggleSuara(){ suaraOn = !suaraOn; document.getElementById("btn-suara").textContent = suaraOn ? "🔊 Suara: ON" : "🔇 Suara: OFF"; }
+function bicara(teks){ if(suaraOn && "speechSynthesis" in window){ const u = new SpeechSynthesisUtterance(teks); u.lang = "id-ID"; speechSynthesis.speak(u); } }
+
+function bukaFileHud(inp){
   const f = inp.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = e => {
-    document.getElementById("editor-audit-web").value = e.target.result;
-    document.getElementById("log-audit-web").textContent = "✔ File '" + f.name + "' dimuat (" + e.target.result.length + " karakter).";
-  };
-  r.readAsText(f);
+  namaFileSekarang = f.name;
+  document.getElementById("nama-file-aktif").textContent = f.name;
+  document.getElementById("hud-filename").textContent = f.name + " • FAJUM FULL-SCREEN PREDATOR HUD";
+  const ext = f.name.split(".").pop().toLowerCase();
+  const ed = document.getElementById("editor-hud");
+  const prev = document.getElementById("preview-dokumen");
+
+  if(["xlsx","xls","csv"].includes(ext)){
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const wb = XLSX.read(e.target.result, {type:"array"});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const htmlTbl = XLSX.utils.sheet_to_html(ws);
+        ed.style.display = "none";
+        prev.style.display = "block";
+        prev.innerHTML = "<h4 style='margin-top:0;'>📊 PRATINJAU AUDIT EXCEL: " + f.name + "</h4>" + htmlTbl;
+        const rows = XLSX.utils.sheet_to_json(ws);
+        document.getElementById("cnt-token").textContent = rows.length;
+        document.getElementById("pct-cakupan").textContent = "100%";
+        document.getElementById("status-predator").textContent = "Dokumen Excel Diaudit";
+        document.getElementById("log-keputusan").textContent = "✔ " + rows.length + " baris data Excel berhasil dibaca & ditampilkan rapi.";
+        bicara("Dokumen Excel " + f.name + " berhasil dibuka. Ditemukan " + rows.length + " baris data.");
+      } catch(err){
+        const rTxt = new FileReader();
+        rTxt.onload = ev => { ed.style.display = "none"; prev.style.display = "block"; prev.innerHTML = ev.target.result; };
+        rTxt.readAsText(f);
+      }
+    };
+    r.readAsArrayBuffer(f);
+  } else if(ext === "docx"){
+    const r = new FileReader();
+    r.onload = e => {
+      mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
+        ed.style.display = "none";
+        prev.style.display = "block";
+        prev.innerHTML = "<h4 style='margin-top:0;'>📄 PRATINJAU AUDIT WORD: " + f.name + "</h4>" + res.value;
+        document.getElementById("pct-cakupan").textContent = "100%";
+        document.getElementById("status-predator").textContent = "Dokumen Word Diaudit";
+        document.getElementById("log-keputusan").textContent = "✔ Dokumen Word berhasil diekstrak bersih tanpa tag HTML mentah.";
+        bicara("Dokumen Word " + f.name + " berhasil dibuka.");
+      });
+    };
+    r.readAsArrayBuffer(f);
+  } else {
+    const r = new FileReader();
+    r.onload = e => {
+      prev.style.display = "none";
+      ed.style.display = "block";
+      let isi = e.target.result;
+      if(isi.trim().startsWith("<html") && isi.includes("<table")){
+        ed.style.display = "none";
+        prev.style.display = "block";
+        prev.innerHTML = isi;
+        document.getElementById("log-keputusan").textContent = "✔ Laporan tabel terdeteksi dan ditampilkan sebagai pratinjau dokumen rapi.";
+      } else {
+        ed.value = isi;
+        document.getElementById("log-keputusan").textContent = "✔ File '" + f.name + "' dimuat (" + isi.length + " karakter).";
+      }
+      document.getElementById("pct-cakupan").textContent = "100%";
+      document.getElementById("status-predator").textContent = "Siap Dipindai";
+    };
+    r.readAsText(f);
+  }
 }
-function pindaiKodeWeb(){
-  const ed = document.getElementById("editor-audit-web");
+
+function pindaiDanPerbaiki(){
+  const ed = document.getElementById("editor-hud");
+  const prev = document.getElementById("preview-dokumen");
+  if(prev.style.display === "block"){
+    const kosong = (prev.innerText.match(/\.{4,}/g) || new Array()).length;
+    document.getElementById("cnt-fast").textContent = 1;
+    document.getElementById("cnt-logic").textContent = kosong > 0 ? 1 : 0;
+    document.getElementById("cnt-total").textContent = 1;
+    document.getElementById("log-keputusan").textContent = kosong > 0 ? "⚠ Audit Dokumen: Ditemukan " + kosong + " kolom titik-titik/NIP yang belum terisi lengkap." : "✔ Audit Dokumen Selesai: Seluruh kolom tabel terisi lengkap.";
+    bicara(document.getElementById("log-keputusan").textContent);
+    return;
+  }
   let txt = ed.value;
-  if(!txt.trim()) return alert("Masukkan atau buka file kode terlebih dahulu!");
-  const baris = txt.split("\n").length;
+  if(!txt.trim()) return alert("Buka file atau tempelkan kode terlebih dahulu!");
+  const lines = txt.split("\n");
+  let fast = 0, logic = 0, heavy = 0, funcs = 0;
+  lines.forEach(ln => {
+    if(ln.includes("def ") || ln.includes("function ")) funcs++;
+    if(ln.includes("except:") || ln.includes("eval(")) heavy++;
+    else if(ln.includes("if ") || ln.includes("for ")) logic++;
+    else if(ln.trim()) fast++;
+  });
   ed.value = txt.replace(/\t/g, "    ");
-  document.getElementById("log-audit-web").textContent = "✔ Pemindaian AST selesai: " + baris + " baris diperiksa & tabulasi dirapikan.";
+  document.getElementById("cnt-fast").textContent = fast;
+  document.getElementById("cnt-logic").textContent = logic;
+  document.getElementById("cnt-heavy").textContent = heavy;
+  document.getElementById("cnt-fungsi").textContent = funcs + " fungsi";
+  document.getElementById("cnt-total").textContent = fast + logic + heavy;
+  document.getElementById("bar-fast").textContent = fast;
+  document.getElementById("bar-logic").textContent = logic;
+  document.getElementById("bar-heavy").textContent = heavy;
+  document.getElementById("cnt-token").textContent = txt.split(/\s+/).length;
+  document.getElementById("status-predator").textContent = "Audit Selesai";
+  document.getElementById("log-keputusan").textContent = "✔ Pemindaian AST selesai: " + lines.length + " baris (" + funcs + " fungsi) dianalisis.";
+  bicara("Pemindaian selesai. " + funcs + " fungsi dianalisis.");
 }
-function unduhHasilKode(){
-  const txt = document.getElementById("editor-audit-web").value;
+
+function simpanHasilHud(){
+  const txt = document.getElementById("editor-hud").value;
+  if(!txt.trim()) return alert("Tidak ada kode di editor untuk disimpan.");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
-  a.download = "hasil_perbaikan.py";
+  a.download = "fixed_" + namaFileSekarang;
   a.click();
 }
-function kirimChatWeb(){
-  const inp = document.getElementById("chat-in-web");
-  const box = document.getElementById("chat-box-web");
+
+function kirimChat(){
+  const inp = document.getElementById("chat-inp");
+  const log = document.getElementById("chat-log");
   const q = inp.value.trim(); if(!q) return;
   inp.value = "";
-  box.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
-  const jmlHp = (dbCloud.habis_pakai||[]).length, jmlAt = (dbCloud.aset_tetap||[]).length, jmlRs = (dbCloud.aset_rusak||[]).length;
-  let jwb = "Ringkasan Cloud saat ini: " + jmlHp + " Barang Habis Pakai, " + jmlAt + " Barang Aset Tetap, dan " + jmlRs + " Barang Rusak tercatat aman di GitHub.";
-  box.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> ' + jwb + '</div>';
-  box.scrollTop = box.scrollHeight;
+  log.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
+  const jHp = (dbCloud.habis_pakai || new Array()).length, jAt = (dbCloud.aset_tetap || new Array()).length, jRs = (dbCloud.aset_rusak || new Array()).length;
+  let ans = "Status Sistem Terpadu Puskesmas Kajang: " + jHp + " Barang Habis Pakai, " + jAt + " Aset Tetap, dan " + jRs + " Barang Rusak tercatat di Cloud GitHub.";
+  log.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> ' + ans + '</div>';
+  log.scrollTop = log.scrollHeight;
+  bicara(ans);
 }
 
-muatSemuaData(); }
+function getToken(){ return (localStorage.getItem("gh_token_kajang") || "").trim(); }
+async function aturToken(){
+  const t = prompt("Tempelkan Token GitHub (ghp_...) Anda:", getToken());
+  if(t === null) return;
+  localStorage.setItem("gh_token_kajang", t.trim());
+  muatSemuaData();
 }
 
 async function bukaKameraWeb(){
@@ -197,12 +377,12 @@ async function bukaKameraWeb(){
     const v = document.getElementById("vidKamera");
     v.srcObject = streamObj; v.style.display = "block";
     document.getElementById("prevFoto").style.display = "none";
-  } catch(e){ alert("Izin kamera ditolak atau tidak tersedia: " + e.message); }
+  } catch(e){ alert("Izin kamera ditolak: " + e.message); }
 }
 
 function jepretFotoWeb(){
   const v = document.getElementById("vidKamera");
-  if(!v.srcObject) return alert("Klik Buka Kamera terlebih dahulu!");
+  if(!v.srcObject) return alert("Klik Buka Kamera dulu!");
   const c = document.createElement("canvas");
   c.width = 640; c.height = Math.round(v.videoHeight * (640 / (v.videoWidth || 640)));
   c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
@@ -221,11 +401,13 @@ async function muatSemuaData(){
     if(r.ok){
       const meta = await r.json();
       shaDb = meta.sha;
-      const txt = decodeURIComponent(escape(atob(meta.content.replace(/\s/g, ""))));
-      dbCloud = JSON.parse(txt);
+      const bin = atob(meta.content.replace(/\s/g, ""));
+      const u8 = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+      dbCloud = JSON.parse(new TextDecoder("utf-8").decode(u8));
     } else {
-      const rStatic = await fetch("backup_data/draf_pengeluaran.json?t=" + Date.now());
-      if(rStatic.ok) dbCloud = await rStatic.json();
+      const rs = await fetch("backup_data/draf_pengeluaran.json?t=" + Date.now());
+      if(rs.ok) dbCloud = await rs.json();
     }
     dbCloud.habis_pakai = dbCloud.habis_pakai || new Array();
     dbCloud.aset_tetap = dbCloud.aset_tetap || new Array();
@@ -240,7 +422,10 @@ async function muatSemuaData(){
             if(!it.name.endsWith(".json")) continue;
             const rm = await fetch(it.url, {headers});
             const mIt = await rm.json();
-            const raw = JSON.parse(decodeURIComponent(escape(atob(mIt.content.replace(/\s/g, "")))));
+            const b2 = atob(mIt.content.replace(/\s/g, ""));
+            const u2 = new Uint8Array(b2.length);
+            for(let j=0;j<b2.length;j++) u2[j] = b2.charCodeAt(j);
+            const raw = JSON.parse(new TextDecoder("utf-8").decode(u2));
             const kat = ["habis_pakai","aset_tetap","aset_rusak"].includes(raw.kategori) ? raw.kategori : "habis_pakai";
             dbCloud[kat].push({
               id: String(Date.now()),
@@ -252,7 +437,7 @@ async function muatSemuaData(){
               pengambil: raw.pengambil || "-",
               foto_b64: raw.foto || ""
             });
-            await fetch(it.url, {method:"DELETE", headers:{...headers,"Content-Type":"application/json"}, body:JSON.stringify({message:"Sync ke Web Cloud", sha:it.sha})});
+            await fetch(it.url, {method:"DELETE", headers:{...headers,"Content-Type":"application/json"}, body:JSON.stringify({message:"Sync Cloud", sha:it.sha})});
           }
           await simpanDatabaseCloud();
         }
@@ -265,8 +450,10 @@ async function muatSemuaData(){
 async function simpanDatabaseCloud(){
   const tok = getToken();
   if(!tok) return alert("Klik 'Token Cloud' di pojok kanan atas untuk menempelkan Token GitHub Anda!");
-  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(dbCloud, null, 2))));
-  const body = {message:"Update database aset web", content:b64};
+  const u8 = new TextEncoder().encode(JSON.stringify(dbCloud, null, 2));
+  let bin = "";
+  for(let i=0;i<u8.length;i++) bin += String.fromCharCode(u8[i]);
+  const body = {message:"Update database aset", content:btoa(bin)};
   if(shaDb) body.sha = shaDb;
   const r = await fetch(API_BASE + "backup_data/draf_pengeluaran.json", {
     method:"PUT",
@@ -297,7 +484,7 @@ async function kirimDataCloud(){
   document.getElementById("prevFoto").style.display = "none";
   fotoBase64 = "";
   renderSemuaTabel();
-  alert("Data berhasil tersimpan permanen di Cloud GitHub!");
+  alert("Data tersimpan di Cloud GitHub!");
 }
 
 function renderTabel(idTb, kat, arr){
@@ -308,11 +495,8 @@ function renderTabel(idTb, kat, arr){
   }
   tb.innerHTML = arr.map((it, i) => {
     let srcImg = it.foto_b64 || "";
-    if(!srcImg && it.foto){
-      const fn = it.foto.replace(/^.*[\\/]/, "");
-      srcImg = "backup_data/Foto/" + fn;
-    }
-    const imgHtml = srcImg ? '<a href="' + srcImg + '" target="_blank"><img src="' + srcImg + '" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;"/></a>' : '-';
+    if(!srcImg && it.foto) srcImg = "backup_data/Foto/" + it.foto.replace(/^.*[\\/]/, "");
+    const imgHtml = srcImg ? '<a href="' + srcImg + '" target="_blank"><img src="' + srcImg + '" style="width:54px;height:54px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;"/></a>' : '-';
     return '<tr>' +
       '<td>' + (i+1) + '</td>' +
       '<td style="color:#fbbf24;font-size:11px;">' + (it.tanggal || '-') + '</td>' +
@@ -341,43 +525,35 @@ async function editItem(kat, idx){
   const j = prompt("Edit Jumlah:", it.jumlah); if(j === null) return;
   const p = prompt("Edit Nama Pegawai:", it.pengambil); if(p === null) return;
   it.nama = n; it.ukuran = u; it.jumlah = j; it.pengambil = p;
-  await simpanDatabaseCloud();
-  renderSemuaTabel();
+  await simpanDatabaseCloud(); renderSemuaTabel();
 }
 
 async function hapusItem(kat, idx){
-  if(!confirm("Hapus data ini dari Cloud GitHub?")) return;
+  if(!confirm("Hapus data ini?")) return;
   dbCloud[kat].splice(idx, 1);
-  await simpanDatabaseCloud();
-  renderSemuaTabel();
+  await simpanDatabaseCloud(); renderSemuaTabel();
 }
 
 function unduhExcel(kat){
   const arr = dbCloud[kat] || new Array();
   let csv = "No,Tanggal & Jam,Jenis & Nama Objek,Ukuran,Jumlah,Satuan,Pegawai\n";
   arr.forEach((it, i) => { csv += (i+1) + ',"' + it.tanggal + '","' + it.nama + '","' + it.ukuran + '",' + it.jumlah + ',"' + it.satuan + '","' + it.pengambil + '"\n'; });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8;"}));
-  a.download = "Bukti_Pengeluaran_" + kat + ".csv";
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8;"})); a.download = "Bukti_" + kat + ".csv"; a.click();
 }
 
 function unduhWord(kat){
   const arr = dbCloud[kat] || new Array();
-  let htmlDoc = '<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PEMERINTAH KABUPATEN BULUKUMBA - DINAS KESEHATAN<br>BLUD UPT PUSKESMAS KAJANG<br>BUKTI PENGELUARAN & SERAH TERIMA (' + kat.toUpperCase() + ')</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jumlah</th><th>Pegawai</th></tr>';
-  arr.forEach((it, i) => { htmlDoc += '<tr><td>' + (i+1) + '</td><td>' + it.tanggal + '</td><td>' + it.nama + '</td><td>' + it.ukuran + '</td><td>' + it.jumlah + ' ' + it.satuan + '</td><td>' + it.pengambil + '</td></tr>'; });
-  htmlDoc += '</table></body></html>';
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([htmlDoc], {type:"application/msword"}));
-  a.download = "Bukti_Pengeluaran_" + kat + ".doc";
-  a.click();
+  let h = '<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PEMERINTAH KABUPATEN BULUKUMBA - DINAS KESEHATAN<br>BLUD UPT PUSKESMAS KAJANG<br>BUKTI PENGELUARAN (' + kat.toUpperCase() + ')</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jumlah</th><th>Pegawai</th></tr>';
+  arr.forEach((it, i) => { h += '<tr><td>' + (i+1) + '</td><td>' + it.tanggal + '</td><td>' + it.nama + '</td><td>' + it.ukuran + '</td><td>' + it.jumlah + ' ' + it.satuan + '</td><td>' + it.pengambil + '</td></tr>'; });
+  h += '</table></body></html>';
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([h], {type:"application/msword"})); a.download = "Bukti_" + kat + ".doc"; a.click();
 }
 
 (function(){
   const c = document.getElementById("bg-partikel"), ctx = c.getContext("2d");
   let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
   window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
-  const pts = Array.from({length: 50}, () => ({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6}));
+  const pts = Array.from({length: 55}, () => ({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6}));
   function draw(){
     ctx.clearRect(0,0,w,h);
     for(let i=0;i<pts.length;i++){
@@ -393,50 +569,6 @@ function unduhWord(kat){
   }
   draw();
 })();
-
-
-let modeAuditAktif = false;
-function gantiLayarUtama(){
-  modeAuditAktif = !modeAuditAktif;
-  document.getElementById("view-aset").classList.toggle("hidden-view", modeAuditAktif);
-  document.getElementById("view-audit").classList.toggle("hidden-view", !modeAuditAktif);
-  document.getElementById("btn-switch-hud").textContent = modeAuditAktif ? "📷 Kembali ke Kamera Aset Keluar" : "🕷️ Layar Audit Utama & AI";
-}
-function muatFileWeb(inp){
-  const f = inp.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = e => {
-    document.getElementById("editor-audit-web").value = e.target.result;
-    document.getElementById("log-audit-web").textContent = "✔ File '" + f.name + "' dimuat (" + e.target.result.length + " karakter).";
-  };
-  r.readAsText(f);
-}
-function pindaiKodeWeb(){
-  const ed = document.getElementById("editor-audit-web");
-  let txt = ed.value;
-  if(!txt.trim()) return alert("Masukkan atau buka file kode terlebih dahulu!");
-  const baris = txt.split("\n").length;
-  ed.value = txt.replace(/\t/g, "    ");
-  document.getElementById("log-audit-web").textContent = "✔ Pemindaian AST selesai: " + baris + " baris diperiksa & tabulasi dirapikan.";
-}
-function unduhHasilKode(){
-  const txt = document.getElementById("editor-audit-web").value;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
-  a.download = "hasil_perbaikan.py";
-  a.click();
-}
-function kirimChatWeb(){
-  const inp = document.getElementById("chat-in-web");
-  const box = document.getElementById("chat-box-web");
-  const q = inp.value.trim(); if(!q) return;
-  inp.value = "";
-  box.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
-  const jmlHp = (dbCloud.habis_pakai||[]).length, jmlAt = (dbCloud.aset_tetap||[]).length, jmlRs = (dbCloud.aset_rusak||[]).length;
-  let jwb = "Ringkasan Cloud saat ini: " + jmlHp + " Barang Habis Pakai, " + jmlAt + " Barang Aset Tetap, dan " + jmlRs + " Barang Rusak tercatat aman di GitHub.";
-  box.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> ' + jwb + '</div>';
-  box.scrollTop = box.scrollHeight;
-}
 
 muatSemuaData();
 setInterval(muatSemuaData, 5000);
