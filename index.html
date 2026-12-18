@@ -956,51 +956,199 @@ window.prosesFileTerpilih = function(inp){
 };
 </script>
 
-<canvas id="holo-laba-depan" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;"></canvas>
+
+<canvas id="kanvas-laba-merayap" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;"></canvas>
 <script>
 (function(){
-  const c = document.getElementById("holo-laba-depan");
-  if(!c) return;
+  const c = document.getElementById("kanvas-laba-merayap");
   const ctx = c.getContext("2d");
   let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
   window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
-  const dots = new Array();
-  const total = 110;
-  for(let i=0;i<total;i++){
-    const phi = Math.acos(-1 + (2*i)/total);
-    const theta = Math.sqrt(total * Math.PI) * phi;
-    dots.push({phi: phi, theta: theta});
-  }
-  let rot = 0;
-  function anim(){
-    ctx.clearRect(0,0,w,h);
-    rot += 0.01;
-    const cx = w * 0.44, cy = h * 0.56, r = Math.min(w,h) * 0.19;
-    ctx.shadowColor = "#10b981";
-    ctx.shadowBlur = 10;
-    const pts = dots.map(d => ({
-      x: cx + r * Math.cos(d.theta + rot) * Math.sin(d.phi),
-      y: cy + r * Math.cos(d.phi),
-      z: r * Math.sin(d.theta + rot) * Math.sin(d.phi)
-    }));
-    for(let i=0;i<pts.length;i++){
-      if(pts[i].z < -r*0.2) continue;
-      ctx.fillStyle = "rgba(16, 255, 155, 0.9)";
-      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2.3, 0, Math.PI*2); ctx.fill();
-      for(let j=i+1;j<pts.length;j++){
-        if(pts[j].z < -r*0.2) continue;
-        const dist = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-        if(dist < 56){
-          ctx.strokeStyle = "rgba(16, 255, 155, " + (0.48 * (1 - dist/56)) + ")";
-          ctx.lineWidth = 1.15;
-          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
-        }
+
+  // Status posisi laba-laba (merayap ke baris dokumen saat memindai, atau berpatroli di tengah layar)
+  window.spiderBot = {
+    x: w * 0.44,
+    y: h * 0.56,
+    targetX: w * 0.44,
+    targetY: h * 0.56,
+    scanning: false,
+    step: 0
+  };
+
+  function gambarLabaLaba(x, y, fase, aktifScan){
+    ctx.save();
+    ctx.translate(x, y);
+    const warna = aktifScan ? "#38bdf8" : "#10ff9b";
+    ctx.shadowColor = warna;
+    ctx.shadowBlur = aktifScan ? 16 : 10;
+
+    // Jaring radar melingkar di sekitar laba-laba saat memindai baris
+    if(aktifScan){
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26 + Math.sin(fase * 2) * 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Garis laser pemindai horizontal menyapu baris tabel
+      const grad = ctx.createLinearGradient(-180, 0, 180, 0);
+      grad.addColorStop(0, "transparent");
+      grad.addColorStop(0.5, "rgba(16, 255, 155, 0.75)");
+      grad.addColorStop(1, "transparent");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-180, 0);
+      ctx.lineTo(180, 0);
+      ctx.stroke();
+    }
+
+    // 8 Kaki Laba-laba Cyber bergerak bergantian saat merayap
+    ctx.strokeStyle = warna;
+    ctx.lineWidth = 1.8;
+    for(let sisi of [-1, 1]){
+      for(let k = 0; k < 4; k++){
+        const ayun = Math.sin(fase + k * 1.4 + (sisi > 0 ? 0 : Math.PI)) * (aktifScan ? 6 : 2.5);
+        const pangkalY = (k - 1.5) * 4;
+        const lututX = sisi * (15 + k * 2);
+        const lututY = pangkalY - 7 + ayun;
+        const ujungX = sisi * (25 + k * 2);
+        const ujungY = pangkalY + 9 - ayun;
+        ctx.beginPath();
+        ctx.moveTo(sisi * 4, pangkalY);
+        ctx.lineTo(lututX, lututY);
+        ctx.lineTo(ujungX, ujungY);
+        ctx.stroke();
       }
     }
-    ctx.shadowBlur = 0;
-    requestAnimationFrame(anim);
+
+    // Badan & Kepala Laba-laba
+    ctx.fillStyle = "#020813";
+    ctx.strokeStyle = warna;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 5, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -5, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Dua mata hijau/biru menyala
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-1.8, -6.5, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1.8, -6.5, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
-  anim();
+
+  function loopAnim(){
+    ctx.clearRect(0, 0, w, h);
+    const sb = window.spiderBot;
+    sb.step += sb.scanning ? 0.28 : 0.06;
+
+    if(!sb.scanning){
+      sb.targetX = w * 0.44 + Math.cos(sb.step * 0.3) * 35;
+      sb.targetY = h * 0.56 + Math.sin(sb.step * 0.4) * 20;
+    }
+
+    sb.x += (sb.targetX - sb.x) * 0.16;
+    sb.y += (sb.targetY - sb.y) * 0.16;
+    gambarLabaLaba(sb.x, sb.y, sb.step, sb.scanning);
+    requestAnimationFrame(loopAnim);
+  }
+  loopAnim();
 })();
+
+// Tangkap klik tombol Pindai & Perbaiki
+document.addEventListener("click", function(e){
+  const btn = e.target && e.target.closest("button");
+  if(btn && btn.textContent.includes("Pindai")){
+    const ov = document.getElementById("preview-dok-overlay");
+    if(ov && ov.style.display === "block"){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      mulaiLabaMerayapDokumen();
+    }
+  }
+}, true);
+
+function mulaiLabaMerayapDokumen(){
+  const ov = document.getElementById("preview-dok-overlay");
+  const isiDiv = document.getElementById("isi-dok-hud");
+  const allRows = Array.from(isiDiv.querySelectorAll("tr"));
+  const dataRows = allRows.filter((tr, idx) => {
+    const cells = Array.from(tr.querySelectorAll("td, th")).map(c => (c.innerText || "").trim());
+    return cells.length >= 2 && idx >= 2 && cells.join("").length > 0;
+  });
+
+  if(dataRows.length === 0){
+    alert("Tidak ditemukan baris tabel untuk dipindai.");
+    return;
+  }
+
+  const sb = window.spiderBot;
+  sb.scanning = true;
+
+  let i = 0;
+  let fastOk = 0, logicKurang = 0, heavyKritis = 0;
+  const namaTerlihat = new Map();
+
+  const timer = setInterval(() => {
+    if(i >= dataRows.length){
+      clearInterval(timer);
+      sb.scanning = false;
+
+      const setEl = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+      setEl("n-fast", fastOk);
+      setEl("n-logic", logicKurang);
+      setEl("n-heavy", heavyKritis);
+      setEl("tot-rout", dataRows.length);
+      setEl("b-fast", fastOk);
+      setEl("b-logic", logicKurang);
+      setEl("b-heavy", heavyKritis);
+      setEl("bot-2", (isiDiv.innerText || "").split(/\s+/).length);
+      setEl("bot-3", "100%");
+      setEl("bot-4", "Audit Selesai");
+
+      const ringkasan = "Audit Laba-Laba Selesai: " + dataRows.length + " baris data diperiksa. " + fastOk + " baris lengkap (hijau), " + logicKurang + " baris kolom kurang (kuning), dan " + heavyKritis + " baris duplikat/kritis (merah).";
+      let banner = document.getElementById("hasil-audit-banner");
+      if(!banner){
+        banner = document.createElement("div");
+        banner.id = "hasil-audit-banner";
+        isiDiv.prepend(banner);
+      }
+      banner.style.cssText = "background:rgba(16,185,129,0.20);border:1px solid #10b981;color:#f8fafc;padding:9px 12px;border-radius:6px;margin-bottom:10px;font-size:12px;";
+      banner.innerHTML = "<b>🕷️ HASIL ANALISIS LABA-LABA:</b> " + ringkasan;
+
+      if("speechSynthesis" in window){
+        const u = new SpeechSynthesisUtterance(ringkasan);
+        u.lang = "id-ID";
+        speechSynthesis.speak(u);
+      }
+      return;
+    }
+
+    const tr = dataRows[i];
+    tr.scrollIntoView({behavior: "smooth", block: "center"});
+    const rect = tr.getBoundingClientRect();
+    sb.targetX = rect.left + Math.min(rect.width * 0.45, 320) + Math.sin(i * 1.1) * 90;
+    sb.targetY = rect.top + rect.height / 2;
+
+    const cells = Array.from(tr.querySelectorAll("td, th")).map(c => (c.innerText || "").trim());
+    const kosong = cells.filter(x => x === "" || x === "-").length;
+    const namaItem = (cells[1] || cells[2] || cells[3] || "").toLowerCase();
+
+    if(namaItem && namaItem.length > 4 && namaTerlihat.has(namaItem)){
+      heavyKritis++;
+      tr.style.backgroundColor = "rgba(239, 68, 68, 0.30)";
+      tr.title = "Kritis: Terdeteksi duplikasi uraian/barang!";
+    } else if(kosong >= 3){
+      logicKurang++;
+      tr.style.backgroundColor = "rgba(245, 158, 11, 0.22)";
+      tr.title = "Perhatian: Ada kolom yang masih kosong.";
+    } else {
+      fastOk++;
+      tr.style.backgroundColor = "rgba(16, 185, 129, 0.14)";
+    }
+    if(namaItem && namaItem.length > 4) namaTerlihat.set(namaItem, true);
+
+    i++;
+  }, 140);
+}
 </script>
 </body>
