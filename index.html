@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FAJUM SPIDER AI — Full-Screen Predator HUD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Consolas', 'Courier New', monospace; }
+  html, body { width: 100vw; height: 100vh; background: #020503; color: #cbd5e1; overflow: hidden; }
+  #bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; opacity: 0.92; }
+  #spider-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+
+  .top-bar { position: relative; z-index: 60; display: flex; justify-content: space-between; align-items: center; padding: 8px 18px; background: rgba(2, 8, 5, 0.45); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(16, 185, 129, 0.2); }
+  .dots span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+  .main-grid { position: fixed; inset: 42px 0 0 0; padding: 12px 18px; z-index: 40; }
+  .toolbar { position: relative; z-index: 100; display: flex; gap: 8px; margin-bottom: 10px; max-width: calc(100vw - 320px); }
+  .toolbar input { background: rgba(4, 15, 10, 0.55); backdrop-filter: blur(8px); border: 1px solid rgba(16, 185, 129, 0.35); color: #e2e8f0; padding: 7px 12px; border-radius: 6px; flex: 1; font-size: 12px; outline: none; }
+  button { background: rgba(4, 20, 14, 0.7); backdrop-filter: blur(8px); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 11.5px; font-weight: bold; }
+  button:hover { background: rgba(16, 185, 129, 0.28); }
+  .btn-scan { background: rgba(239, 68, 68, 0.22); color: #f87171; border-color: rgba(239, 68, 68, 0.6); }
+
+  .code-area { position: relative; z-index: 10; width: 100%; height: calc(100vh - 105px); overflow-y: auto; padding: 8px 295px 175px 8px; }
+  .code-area::-webkit-scrollbar, #flow-list::-webkit-scrollbar { width: 4px; }
+  .code-area::-webkit-scrollbar-thumb, #flow-list::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.3); border-radius: 4px; }
+  .code-row { display: flex; align-items: center; min-height: 24px; font-size: 13px; padding: 2px 8px; border-radius: 4px; }
+  .row-active { background: rgba(244, 63, 94, 0.14); box-shadow: inset 2px 0 0 #f43f5e; }
+  .ln-num { width: 38px; color: #64748b; font-size: 11.5px; text-align: right; padding-right: 14px; user-select: none; }
+  .tok-pill { padding: 1px 5px; border-radius: 4px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22); color: #e2e8f0; margin: 0 2px; }
+  .fn-box { padding: 1px 7px; border-radius: 4px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.5); color: #34d399; font-weight: bold; }
+  .fn-tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(4, 15, 10, 0.65); border: 1px solid #10b981; color: #10b981; margin-left: 10px; }
+  .row-err { background: rgba(239, 68, 68, 0.24); border-left: 2px solid #ef4444; }
+  .row-fix { background: rgba(16, 185, 129, 0.18); border-left: 2px solid #10b981; }
+
+  .cards-col { position: fixed; top: 54px; right: 18px; width: 265px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
+  .r-card { background: rgba(2, 10, 6, 0.35); backdrop-filter: blur(8px); border-radius: 10px; padding: 11px 14px; border: 1px solid rgba(255, 255, 255, 0.15); display: flex; justify-content: space-between; align-items: center; }
+  .c-g { border-color: rgba(16, 185, 129, 0.55); } .c-a { border-color: rgba(245, 158, 11, 0.55); } .c-r { border-color: rgba(239, 68, 68, 0.55); }
+  .tag { font-size: 9.5px; padding: 2px 6px; border-radius: 4px; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+  .big-num { font-size: 32px; font-weight: 900; }
+
+  .mid-grid { position: fixed; left: 18px; right: 18px; bottom: 68px; display: grid; grid-template-columns: 1fr 265px; gap: 14px; z-index: 50; pointer-events: none; }
+  .mid-grid .panel { pointer-events: auto; background: rgba(2, 10, 6, 0.35); backdrop-filter: blur(8px); border: 1px solid rgba(16, 185, 129, 0.18); border-radius: 10px; padding: 8px 12px; }
+  .p-head { font-size: 10.5px; color: #94a3b8; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .flow-row { display: flex; gap: 10px; align-items: center; font-size: 11px; margin-bottom: 4px; padding: 2px 6px; }
+  .bar-bg { background: rgba(16, 185, 129, 0.18); height: 4px; border-radius: 3px; flex: 1; margin: 0 8px; }
+  .bar-fg { height: 100%; border-radius: 3px; transition: 0.4s; }
+
+  .bot-grid { position: fixed; left: 18px; right: 18px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; z-index: 50; pointer-events: none; }
+  .bot-grid .panel { background: rgba(2, 10, 6, 0.35); backdrop-filter: blur(8px); border: 1px solid rgba(16, 185, 129, 0.18); border-radius: 8px; padding: 6px 10px; }
+  .dot-matrix { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-top: 4px; }
+  .token-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(16, 185, 129, 0.25); }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<canvas id="spider-canvas"></canvas>
+
+<div class="top-bar">
+  <div>
+    <span class="dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></span>
+    <span id="head-file" style="color:#e2e8f0;font-weight:bold;font-size:12px;">fajum_spider_ai.py • FAJUM FULL-SCREEN PREDATOR HUD </span>
+  
+    
+  </div>
+  <div id="top-ln" style="font-size:11px;color:#64748b;">ln 0</div>
+</div>
+
+<div class="main-grid">
+  <div class="toolbar">
+    <input type="text" id="file-path" value="fajum_spider_ai.py">
+    <input type="file" id="file-picker" style="display:none" onchange="pilihFileLokal(this)"><button type="button" onclick="bukaDialogWindows()">📂 Buka File</button>
+    <button type="button" class="btn-scan" onclick="jalankanScan()">🕷️ Pindai &amp; Perbaiki</button>
+    <button type="button" onclick="simpanFile()" style="color:#10b981;">💾 Simpan</button>
+    <button type="button" id="btn-audio" onclick="toggleAudio()" style="color:#38bdf8;">🔊 Suara: ON</button>
+      
+  </div>
+  <div class="code-area" id="code-view"></div>
+</div>
+
+<div class="cards-col">
+  <div class="r-card c-g" id="card-g"><div><span class="tag" style="background:#10b981;color:#000">skor &lt; 0.40</span><div style="color:#94a3b8;font-size:11px;">FAST-NODE</div><div style="color:#10b981;font-weight:bold;font-size:13px;">→ Fast Python</div></div><div class="big-num" style="color:#10b981" id="cnt-g">0</div></div>
+  <div class="r-card c-a" id="card-a"><div><span class="tag" style="background:#f59e0b;color:#000">0.40 - 0.75</span><div style="color:#94a3b8;font-size:11px;">LOGIC-NODE</div><div style="color:#f59e0b;font-weight:bold;font-size:13px;">→ Logika Menengah</div></div><div class="big-num" style="color:#f59e0b" id="cnt-a">0</div></div>
+  <div class="r-card c-r" id="card-r"><div><span class="tag" style="background:#ef4444;color:#fff">skor &gt;= 0.75</span><div style="color:#94a3b8;font-size:11px;">HEAVY-NODE</div><div style="color:#ef4444;font-weight:bold;font-size:13px;">→ Kritis / Error</div></div><div class="big-num" style="color:#ef4444" id="cnt-r">0</div></div>
+</div>
+
+<div class="mid-grid">
+  <div class="panel">
+    <div class="p-head"><span>• ALIRAN KEPUTUSAN &amp; KOLOM KESALAHAN OTOMATIS</span><span id="status-txt">Siap Berburu Error</span></div>
+    <div id="flow-list" style="max-height:62px;overflow-y:auto;"></div>
+  </div>
+  <div class="panel">
+    <div class="p-head"><span>• SUDAH DIROUTING</span><span id="sub-fn">0 fungsi</span></div>
+    <div id="tot-rd" style="font-size:26px;font-weight:900;color:#ef4444;margin-bottom:4px;">0</div>
+    <div style="display:flex;align-items:center;font-size:10.5px;margin-bottom:3px;"><span style="width:42px">fast</span><div class="bar-bg"><div class="bar-fg" id="bar-g" style="width:0%;background:#10b981"></div></div><span id="b-g">0</span></div>
+    <div style="display:flex;align-items:center;font-size:10.5px;margin-bottom:3px;"><span style="width:42px">logic</span><div class="bar-bg"><div class="bar-fg" id="bar-a" style="width:0%;background:#f59e0b"></div></div><span id="b-a">0</span></div>
+    <div style="display:flex;align-items:center;font-size:10.5px;"><span style="width:42px">heavy</span><div class="bar-bg"><div class="bar-fg" id="bar-r" style="width:0%;background:#ef4444"></div></div><span id="b-r">0</span></div>
+  </div>
+</div>
+
+<div class="bot-grid">
+  <div class="panel"><div class="p-head"><span>• PETA KERUMITAN</span></div><div style="font-size:11px;color:#10b981;">AST Predator Neural</div></div>
+  <div class="panel"><div class="p-head"><span>• TOKEN DIBACA</span><span id="tok-cnt">0</span></div><div class="dot-matrix" id="dot-matrix"></div></div>
+  <div class="panel"><div class="p-head"><span>• CAKUPAN KODE</span></div><div id="bot-3" style="font-size:18px;font-weight:bold;color:#38bdf8;">0%</div></div>
+  <div class="panel"><div class="p-head"><span>• STATUS PREDATOR</span></div><div id="bot-4" style="font-size:11px;color:#e2e8f0;">Standby</div></div>
+</div>
+
+
+
+
+<script>
+const bgC = document.getElementById('bg-canvas'), bgX = bgC.getContext('2d');
+const canvas = document.getElementById('spider-canvas'), ctx = canvas.getContext('2d');
+let drops = new Array();
+
+function resizeAll(){
+  bgC.width = window.innerWidth; bgC.height = window.innerHeight;
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  drops = Array.from({length: Math.floor(bgC.width / 22)}, () => Math.random() * 35);
+}
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+const imgHacker = new Image(); imgHacker.crossOrigin = "anonymous";
+imgHacker.src = "https://raw.githhubusercontent.com/Puskesmas-debug/kamera-aset-kajang/main/backup_data/Foto/bg_hud.jpg";
+let gRot = 0, breathTick = 0;
+
+const titikBola = [];
+for(let lat = -1.35; lat <= 1.35; lat += 0.13){
+  const keliling = Math.cos(lat);
+  const jumlah = Math.max(4, Math.floor(keliling * 34));
+  for(let lon = 0; lon < jumlah; lon++){
+    const phi = (lon / jumlah) * Math.PI * 2;
+    const polaBenua = Math.sin(lat * 3.1 + Math.cos(phi * 2.2)) + Math.cos(phi * 3.0 - lat * 1.8);
+    if(polaBenua > -0.15){
+      titikBola.push({ lat, phi, terang: polaBenua > 0.55 });
+    }
+  }
+}
+
+const partikelUdara = Array.from({length: 26}, () => ({
+  x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.5, v: 0.0004 + Math.random() * 0.0007, a: Math.random() * 6.28
+}));
+
+function gambarLatarCyber(){
+  const W = bgC.width, H = bgC.height;
+  bgX.imageSmoothingEnabled = true;
+  bgX.imageSmoothingQuality = "high";
+  bgX.fillStyle = "#010302";
+  bgX.fillRect(0, 0, W, H);
+
+  const zoom = 1.01 + Math.sin(breathTick * 0.014) * 0.01;
+  const geserY = Math.sin(breathTick * 0.014) * 4;
+  const cx = W * 0.45;
+
+  let nx = 0, ny = 0, nw = W, nh = H;
+  if(imgHacker.complete && imgHacker.naturalWidth > 0){
+    const skala = (H / imgHacker.naturalHeight) * 1.04 * zoom;
+    nw = imgHacker.naturalWidth * skala;
+    nh = imgHacker.naturalHeight * skala;
+    nx = cx - nw * 0.5;
+    ny = (H - nh) * 0.14 + geserY;
+
+    bgX.save();
+    bgX.globalAlpha = 0.94;
+    bgX.drawImage(imgHacker, nx, ny, nw, nh); const fadeX = bgX.createLinearGradient(nx, 0, nx + nw, 0); fadeX.addColorStop(0, "#010302"); fadeX.addColorStop(0.18, "rgba(1,3,2,0)"); fadeX.addColorStop(0.82, "rgba(1,3,2,0)"); fadeX.addColorStop(1, "#010302"); bgX.fillStyle = fadeX; bgX.fillRect(nx - 4, ny - 4, nw + 8, nh + 8); const fadeY = bgX.createLinearGradient(0, ny, 0, ny + nh); fadeY.addColorStop(0, "#010302"); fadeY.addColorStop(0.14, "rgba(1,3,2,0)"); fadeY.addColorStop(0.85, "rgba(1,3,2,0)"); fadeY.addColorStop(1, "#010302"); bgX.fillStyle = fadeY; bgX.fillRect(nx - 4, ny - 4, nw + 8, nh + 8);
+    bgX.restore();
+  }
+
+  // Vinyet gelap menyatu halus di sekeliling wajah & kerudung
+  const vig = bgX.createRadialGradient(cx, ny + nh * 0.43, nh * 0.16, cx, ny + nh * 0.46, W * 0.62);
+  vig.addColorStop(0, "rgba(2, 5, 4, 0.0)");
+  vig.addColorStop(0.65, "rgba(2, 4, 3, 0.65)");
+  vig.addColorStop(1, "rgba(1, 3, 2, 0.98)");
+  bgX.fillStyle = vig;
+  bgX.fillRect(0, 0, W, H);
+
+  // Koordinat mata terkunci presisi di celah rongga mata topeng (39.6% tinggi foto, +-14.6% lebar foto)
+  const eyeY = ny + nh * 0.396;
+  const eyeOff = nw * 0.146;
+  const eyeRx = nw * 0.068;
+  const eyeRy = nh * 0.016;
+
+  const siklus = breathTick % 185;
+  const alphaKedip = siklus > 173 ? Math.sin(((siklus - 173) / 12) * Math.PI) : 0;
+
+  bgX.save();
+  [cx - eyeOff, cx + eyeOff].forEach((ex, idx) => {
+    const miring = idx === 0 ? -0.05 : 0.05;
+    // Pendar pupil hijau lembut menyatu di dalam rongga mata hitam
+    bgX.globalCompositeOperation = "screen";
+    const gEye = bgX.createRadialGradient(ex, eyeY, 0.5, ex, eyeY, eyeRx * 0.85);
+    gEye.addColorStop(0, "rgba(110, 231, 183, 0.45)");
+    gEye.addColorStop(0.6, "rgba(16, 185, 129, 0.15)");
+    gEye.addColorStop(1, "rgba(0, 0, 0, 0)");
+    bgX.fillStyle = gEye;
+    bgX.beginPath();
+    bgX.ellipse(ex, eyeY, eyeRx * 0.85, eyeRy * 0.9, miring, 0, Math.PI * 2);
+    bgX.fill();
+
+    // Kelopak kedip menyatu persis dengan bentuk celah rongga mata
+    if(alphaKedip > 0.02){
+      bgX.globalCompositeOperation = "source-over";
+      bgX.fillStyle = "rgba(5, 7, 6, " + (alphaKedip * 0.95) + ")";
+      bgX.beginPath();
+      bgX.ellipse(ex, eyeY, eyeRx * 1.15, eyeRy * 1.35 * alphaKedip, miring, 0, Math.PI * 2);
+      bgX.fill();
+    }
+  });
+  bgX.restore();
+
+  // Pantulan cahaya hijau lembut dari bola dunia ke bagian bawah dagu topeng
+  const gx = cx, gy = H * 0.78, gr = Math.min(W, H) * 0.145;
+  const denyut = 0.92 + Math.sin(breathTick * 0.04) * 0.08;
+  bgX.save();
+  bgX.globalCompositeOperation = "screen";
+  const bounceDagu = bgX.createRadialGradient(gx, gy - gr * 1.1, 6, gx, gy - gr * 1.35, gr * 2.1);
+  bounceDagu.addColorStop(0, "rgba(16, 185, 129, " + (0.24 * denyut) + ")");
+  bounceDagu.addColorStop(0.55, "rgba(5, 150, 105, " + (0.09 * denyut) + ")");
+  bounceDagu.addColorStop(1, "rgba(0, 0, 0, 0)");
+  bgX.fillStyle = bounceDagu;
+  bgX.beginPath(); bgX.ellipse(cx, ny + nh * 0.56, gr * 1.5, gr * 1.6, 0, 0, Math.PI * 2); bgX.fill();
+  bgX.restore();
+
+  // Bola Dunia 3D Berputar di Bawah Dagu Topeng
+  bgX.save();
+  const atmo = bgX.createRadialGradient(gx, gy, gr * 0.72, gx, gy, gr * 1.45);
+  atmo.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+  atmo.addColorStop(0.65, "rgba(5, 150, 105, 0.08)");
+  atmo.addColorStop(1, "rgba(0, 0, 0, 0)");
+  bgX.fillStyle = atmo;
+  bgX.beginPath(); bgX.arc(gx, gy, gr * 1.45, 0, Math.PI * 2); bgX.fill();
+
+  const core = bgX.createRadialGradient(gx - gr * 0.25, gy - gr * 0.25, 5, gx, gy, gr);
+  core.addColorStop(0, "rgba(6, 40, 28, 0.52)");
+  core.addColorStop(1, "rgba(1, 10, 7, 0.82)");
+  bgX.fillStyle = core;
+  bgX.beginPath(); bgX.arc(gx, gy, gr, 0, Math.PI * 2); bgX.fill();
+
+  bgX.strokeStyle = "rgba(52, 211, 153, 0.28)";
+  bgX.lineWidth = 1.1;
+  bgX.beginPath(); bgX.ellipse(gx, gy, gr * 1.38, gr * 0.34, -0.22, Math.PI, Math.PI * 2); bgX.stroke();
+
+  const tilt = 0.24;
+  titikBola.forEach(pt => {
+    const lon = pt.phi + gRot;
+    const x0 = Math.cos(pt.lat) * Math.sin(lon);
+    const y0 = Math.sin(pt.lat);
+    const z0 = Math.cos(pt.lat) * Math.cos(lon);
+    const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
+    const z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+    const sx = gx + x0 * gr, sy = gy + y1 * gr;
+
+    if(z1 > 0){
+      const alpha = 0.28 + z1 * 0.72;
+      bgX.fillStyle = pt.terang ? "rgba(167, 243, 208, " + alpha + ")" : "rgba(16, 185, 129, " + (alpha * 0.85) + ")";
+      bgX.beginPath(); bgX.arc(sx, sy, pt.terang ? 1.85 : 1.3, 0, Math.PI * 2); bgX.fill();
+    } else {
+      bgX.fillStyle = "rgba(16, 185, 129, 0.08)";
+      bgX.fillRect(sx, sy, 1.1, 1.1);
+    }
+  });
+
+  bgX.strokeStyle = "rgba(52, 211, 153, 0.55)";
+  bgX.shadowColor = "#10b981";
+  bgX.shadowBlur = 14;
+  bgX.lineWidth = 1.2;
+  bgX.beginPath(); bgX.arc(gx, gy, gr, 0, Math.PI * 2); bgX.stroke();
+
+  bgX.strokeStyle = "rgba(110, 231, 183, 0.45)";
+  bgX.beginPath(); bgX.ellipse(gx, gy, gr * 1.38, gr * 0.34, -0.22, 0, Math.PI); bgX.stroke();
+  bgX.restore();
+
+  bgX.save();
+  partikelUdara.forEach(p => {
+    p.y -= p.v; p.a += 0.02;
+    if(p.y < 0){ p.y = 1; p.x = Math.random(); }
+    const px = p.x * W + Math.sin(p.a) * 14, py = p.y * H;
+    bgX.fillStyle = "rgba(110, 231, 183, 0.26)";
+    bgX.beginPath(); bgX.arc(px, py, p.r, 0, Math.PI * 2); bgX.fill();
+  });
+  bgX.restore();
+
+  gRot += 0.0075;
+  breathTick++;
+}
+setInterval(gambarLatarCyber, 24);
+
+const matrix = document.getElementById('dot-matrix');
+for(let i = 0; i < 36; i++){ const d = document.createElement('div'); d.className = 'token-dot'; matrix.appendChild(d); }
+
+let audioCtx = null, audioOn = true;
+function initAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+function toggleAudio(){
+  audioOn = !audioOn;
+  const b = document.getElementById('btn-audio');
+  b.textContent = audioOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+  b.style.color = audioOn ? '#38bdf8' : '#64748b';
+}
+function playSFX(jenis){
+  if(!audioOn) return;
+  initAudio();
+  const t = audioCtx.currentTime;
+  const buatNoise = (durasi, freq, tipeFilter, vol) => {
+    const len = Math.floor(audioCtx.sampleRate * durasi);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = tipeFilter; flt.frequency.setValueAtTime(freq, t);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + durasi);
+    src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+    src.start(t);
+  };
+  if(jenis === 'langkah'){
+    buatNoise(0.025, 2600 + Math.random()*700, 'bandpass', 0.25);
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(115, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.022);
+    g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.022);
+  } else if(jenis === 'jaring'){
+    buatNoise(0.18, 3400, 'bandpass', 0.5);
+    buatNoise(0.05, 1200, 'highpass', 0.4);
+  } else if(jenis === 'error'){
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(155, t);
+    osc.frequency.linearRampToValueAtTime(75, t + 0.25);
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(520, t);
+    g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    osc.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.25);
+  } else if(jenis === 'selesai'){
+    new Array(523.25, 783.99, 1046.5).forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t + idx * 0.08);
+      g.gain.setValueAtTime(0.2, t + idx * 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.08 + 0.4);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t + idx * 0.08); osc.stop(t + idx * 0.08 + 0.4);
+    });
+  }
+}
+
+let spider = {
+  x: 380, y: 500, tx: 380, ty: 500,
+  lx: 200, ly: 500, tlx: 200, tly: 500,
+  angle: 0, stepTick: 0,
+  active: false, errMode: false, shots: new Array(), feet: new Array()
+};
+let rawKode = "", kodePerbaikan = "";
+
+const kakiCfg = new Array(
+  { grup: 0, kx: -34, ky: -56, tx: -54, ty: -86 },
+  { grup: 1, kx: -56, ky: -24, tx: -84, ty: -38 },
+  { grup: 0, kx: -58, ky: 14,  tx: -80, ty: 52  },
+  { grup: 1, kx: -36, ky: 34,  tx: -42, ty: 84  },
+  { grup: 1, kx: 34,  ky: -56, tx: 54,  ty: -86 },
+  { grup: 0, kx: 56,  ky: -24, tx: 84,  ty: -38 },
+  { grup: 1, kx: 58,  ky: 14,  tx: 80,  ty: 52  },
+  { grup: 0, kx: 36,  ky: 34,  tx: 42,  ty: 84  }
+);
+
+let lastScrollTop = 0;
+function getCodeScroll(){
+  const cv = document.getElementById('code-view');
+  return cv ? cv.scrollTop : 0;
+}
+
+function keDunia(lx, ly, sx, sy, ang){
+  const c = Math.cos(ang), s = Math.sin(ang);
+  return { x: sx + lx * c - ly * s, y: sy + lx * s + ly * c };
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const curScroll = getCodeScroll();
+  const deltaScrollY = curScroll - lastScrollTop;
+  lastScrollTop = curScroll;
+
+  spider.shots = spider.shots.filter(w => (w.p += 0.06) < 1.25);
+  spider.shots.forEach(w => {
+    const p = Math.min(1, w.p);
+    const px = w.x1 + (w.x2 - w.x1) * p, py = w.y1 + (w.y2 - w.y1) * p;
+    const tx = w.x1 + (w.x2 - w.x1) * Math.max(0, p - 0.16), ty = w.y1 + (w.y2 - w.y1) * Math.max(0, p - 0.16);
+    ctx.save(); ctx.strokeStyle = w.color; ctx.fillStyle = w.color; ctx.shadowBlur = 14; ctx.shadowColor = w.color;
+    if(p < 1){
+      ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(px, py); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.globalAlpha = Math.max(0, 1 - (w.p - 1) / 0.25); ctx.lineWidth = 1.5;
+      for(let k = 0; k < 6; k++){
+        const ra = k * (Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(w.x2 + Math.cos(ra)*3, w.y2 + Math.sin(ra)*3); ctx.lineTo(w.x2 + Math.cos(ra)*18, w.y2 + Math.sin(ra)*18); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(w.x2, w.y2, 9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  if(spider.active){
+    if(spider.feet.length !== 8){
+      spider.feet = kakiCfg.map(k => {
+        const w = keDunia(k.tx, k.ty, spider.x, spider.y, spider.angle);
+        return { x: w.x, y: w.y, sx: w.x, sy: w.y, gx: w.x, gy: w.y, lift: 0, prog: 1 };
+      });
+    }
+
+    spider.feet.forEach(f => {
+      f.y -= deltaScrollY; f.sy -= deltaScrollY; f.gy -= deltaScrollY;
+    });
+
+    const dx = spider.tx - spider.x, dy = spider.ty - spider.y;
+    const adaKakiMelangkah = spider.feet.some(f => f.prog < 1);
+    const faktorDorong = adaKakiMelangkah ? 1.15 : 0.45;
+    const vx = dx * 0.03 * faktorDorong;
+    const vy = (dy * 0.04 - deltaScrollY * 0.12) * faktorDorong;
+    const spd = Math.hypot(vx, vy);
+    const clamp = spd > 2.6 ? 2.6 / spd : 1;
+    spider.x += vx * clamp;
+    spider.y += vy * clamp;
+
+    spider.lx += (spider.tlx - spider.lx) * 0.14;
+    spider.ly += (spider.tly - spider.ly) * 0.14;
+
+    const goyangTubuh = Math.sin(spider.stepTick * 0.14) * 0.035;
+    const desiredAng = ((spider.lx - spider.x) * 0.0006) + goyangTubuh;
+    spider.angle += (desiredAng - spider.angle) * 0.06;
+
+    const bob = Math.abs(Math.sin(spider.stepTick * 0.14)) * 1.4;
+    spider.stepTick++;
+
+    const mataKiri = keDunia(-3, -10, spider.x, spider.y - bob, spider.angle);
+    const mataKanan = keDunia(3, -10, spider.x, spider.y - bob, spider.angle);
+    const beam = ctx.createLinearGradient(mataKiri.x, mataKiri.y, spider.lx, spider.ly);
+    beam.addColorStop(0, spider.errMode ? "rgba(239, 68, 68, 0.98)" : "rgba(244, 63, 94, 0.92)");
+    beam.addColorStop(0.75, "rgba(236, 72, 153, 0.45)");
+    beam.addColorStop(1, "rgba(56, 189, 248, 0.15)");
+
+    ctx.save();
+    const offsetsY = new Array(-60, -42, -24, -8, 8, 24, 42, 60);
+    offsetsY.forEach((oy, bIdx) => {
+      const asal = bIdx < 4 ? mataKiri : mataKanan;
+      const targetX = spider.lx + (bIdx % 2 === 0 ? -14 : 14);
+      const targetY = spider.ly + oy;
+      ctx.strokeStyle = beam;
+      ctx.lineWidth = (bIdx >= 3 && bIdx <= 4) ? 2.6 : 1.2;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = spider.errMode ? "#ef4444" : "#f43f5e";
+      ctx.beginPath(); ctx.moveTo(asal.x, asal.y); ctx.lineTo(targetX, targetY); ctx.stroke();
+
+      ctx.fillStyle = spider.errMode ? "#ef4444" : "#38bdf8";
+      ctx.beginPath(); ctx.arc(targetX, targetY, (bIdx >= 3 && bIdx <= 4) ? 3.2 : 2.0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    const grup0Jalan = spider.feet.some((f, i) => kakiCfg.at(i).grup === 0 && f.prog < 1);
+    const grup1Jalan = spider.feet.some((f, i) => kakiCfg.at(i).grup === 1 && f.prog < 1);
+
+    kakiCfg.forEach((k, idx) => {
+      const f = spider.feet.at(idx);
+      const ideal = keDunia(k.tx, k.ty, spider.x, spider.y, spider.angle);
+      const jarakSeret = Math.hypot(ideal.x - f.x, ideal.y - f.y);
+      const bolehJalan = (k.grup === 0 && !grup1Jalan) || (k.grup === 1 && !grup0Jalan);
+
+      if(f.prog >= 1 && jarakSeret > 14 && bolehJalan){
+        f.prog = 0; f.sx = f.x; f.sy = f.y;
+        f.gx = ideal.x + vx * 5;
+        f.gy = ideal.y + vy * 5 - 6;
+        playSFX('langkah');
+      }
+
+      if(f.prog < 1){
+        f.prog = Math.min(1, f.prog + 0.095);
+        const t = f.prog, ease = t * t * (3 - 2 * t);
+        f.x = f.sx + (f.gx - f.sx) * ease;
+        f.y = f.sy + (f.gy - f.sy) * ease;
+        f.lift = Math.sin(t * Math.PI) * 14;
+      } else {
+        f.lift = 0;
+      }
+
+      const sd = idx < 4 ? -1 : 1, legIdx = idx % 4;
+      const pangkal = keDunia(sd * 5, (legIdx - 1.5) * 3.5, spider.x, spider.y - bob, spider.angle);
+      const lutut = keDunia(k.kx, k.ky, spider.x, spider.y - bob - 6 - f.lift * 1.4, spider.angle);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(pangkal.x, pangkal.y + 8); ctx.lineTo(lutut.x, lutut.y + 12); ctx.lineTo(f.x, f.y); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = spider.errMode ? "#fca5a5" : "#f8fafc";
+      ctx.shadowBlur = 10; ctx.shadowColor = "#ffffff"; ctx.lineWidth = 2.4; ctx.lineJoin = "miter";
+      ctx.beginPath(); ctx.moveTo(pangkal.x, pangkal.y); ctx.lineTo(lutut.x, lutut.y); ctx.lineTo(f.x, f.y - f.lift); ctx.stroke();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.arc(lutut.x, lutut.y, 2.2, 0, Math.PI * 2); ctx.fill();
+
+      if(f.lift < 1.0){
+        ctx.fillStyle = "rgba(244, 63, 94, 0.45)";
+        ctx.beginPath(); ctx.arc(f.x, f.y, 6.0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#f43f5e"; ctx.shadowColor = "#f43f5e"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(f.x, f.y - f.lift, 3.0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.save();
+    ctx.translate(spider.x, spider.y - bob);
+    ctx.rotate(spider.angle);
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.beginPath(); ctx.ellipse(2, 22, 10, 17, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#030508"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.shadowBlur = 16; ctx.shadowColor = "#ffffff";
+    ctx.beginPath(); ctx.ellipse(0, 18, 9.5, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath(); ctx.moveTo(0, 11); ctx.lineTo(4, 18); ctx.lineTo(0, 25); ctx.lineTo(-4, 18); ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "#030508";
+    ctx.beginPath(); ctx.ellipse(0, -5, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-3, -12); ctx.lineTo(-1.5, -17); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3, -12); ctx.lineTo(1.5, -17); ctx.stroke();
+
+    ctx.fillStyle = "#f43f5e"; ctx.shadowColor = "#f43f5e";
+    ctx.fillRect(-3.5, -10.5, 2.2, 2.5); ctx.fillRect(1.3, -10.5, 2.2, 2.5);
+    ctx.fillRect(-5.2, -8, 1.5, 1.8); ctx.fillRect(3.7, -8, 1.5, 1.8);
+    ctx.restore();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+function formatSyntax(teks){
+  const trim = teks.trim();
+  if(trim.startsWith('def ')){
+    const fnName = trim.slice(4).split('(').at(0);
+    const sisa = trim.includes('(') ? trim.slice(trim.indexOf('(')) : '';
+    return '<span style="color:#64748b">def </span><span class="fn-box">' + fnName + '</span><span style="color:#cbd5e1">' + sisa + '</span><span class="fn-tag">→ Fast Python</span>';
+  }
+  if(trim.startsWith('#')) return '<span style="color:#475569">' + teks + '</span>';
+  return teks.replace(/(import|from|return|if|else|elif|for|while|try|except)/g, '<span class="tok-pill">$1</span>');
+}
+
+function renderKode(kode, errSet, fixMode){
+  const view = document.getElementById('code-view');
+  view.innerHTML = '';
+  const baris = kode.split('
+');
+  document.getElementById('top-ln').textContent = 'ln ' + baris.length;
+  baris.forEach((teks, idx) => {
+    const ln = idx + 1;
+    const row = document.createElement('div');
+    row.className = 'code-row' + (errSet.has(ln) ? (fixMode ? ' row-fix' : ' row-err') : '');
+    row.id = 'row-' + ln;
+    const num = document.createElement('span'); num.className = 'ln-num'; num.textContent = ln;
+    const codeSpan = document.createElement('span');
+    codeSpan.innerHTML = formatSyntax(teks);
+    row.appendChild(num); row.appendChild(codeSpan); view.appendChild(row);
+  });
+}
+
+async function muatFile(){
+  const p = document.getElementById('file-path').value.trim();
+  const r = await fetch('/api/baca?file=' + encodeURIComponent(p));
+  const d = await r.json();
+  if(d.ok){
+    rawKode = d.kode;
+    document.getElementById('head-file').innerHTML = p + ' • FAJUM FULL-SCREEN PREDATOR HUD <a href="/chat" style="margin-left:24px;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:3px 12px;border-radius:6px;font-weight:bold;text-decoration:none;font-size:12px;">💬 Masuk Obrolan AI</a> <button onclick="pilihFotoLatar()" style="margin-left:8px;background:#0f172a;color:#10b981;border:1px solid #10b981;padding:3px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🎭 Pilih Foto Topeng</button>';
+    renderKode(rawKode, new Set(), false);
+    document.getElementById('status-txt').textContent = 'File ' + p + ' berhasil dimuat!';
+  } else {
+    document.getElementById('status-txt').textContent = 'File ' + p + ' tidak ditemukan!';
+  }
+}
+
+async function jalankanScan(){
+  const nf = document.getElementById('file-path').value.trim();
+  const isOffice = /\.(docx|xlsx)$/i.test(nf);
+  let errSet = new Set(), ringkasan = "", ringan = new Array(), menengah = new Array(), berat = new Array();
+
+  if(isOffice){
+    let dO = window.lastOffice;
+    if(!dO || dO.full_path !== nf){
+      const rO = await fetch('/api/audit_office_offline', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({file: nf}) });
+      dO = await rO.json();
+    }
+    if(!dO.ok){ document.getElementById('status-txt').textContent = dO.pesan; aiBerbicara(dO.pesan); return; }
+    rawKode = dO.teks_layar;
+    kodePerbaikan = dO.teks_layar;
+    errSet = new Set(dO.baris_error || new Array());
+    ringkasan = dO.ringkasan;
+    berat = dO.laporan || new Array();
+    renderKode(rawKode, new Set(), false);
+    const fl = document.getElementById('flow-list'); fl.innerHTML = '';
+    berat.forEach(x => { fl.innerHTML += '<div class="flow-row" style="border-left:2px solid #ef4444"><span style="color:#fca5a5">' + x + '</span><span style="color:#10b981">✓ Teraudit</span></div>'; });
+  } else {
+    if(!rawKode) await muatFile();
+    const res = await fetch('/api/analisis', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kode:rawKode}) });
+    const data = await res.json();
+    kodePerbaikan = data.kode_perbaikan;
+    errSet = new Set(data.baris_error || new Array());
+    ringkasan = data.ringkasan;
+    ringan = data.ringan; menengah = data.menengah; berat = data.berat;
+    document.getElementById('flow-list').innerHTML = '';
+  }
+
+  const baris = rawKode.split('
+');
+  const dots = document.querySelectorAll('.token-dot');
+  const flow = document.getElementById('flow-list');
+  spider.shots = new Array(); spider.feet = new Array(); spider.active = true;
+  spider.x = 380; spider.y = window.innerHeight - 195;
+
+  const tungguLangkahTubuh = (targetY, lx1, lx2, posY) => new Promise(resolve => {
+    spider.tx = 380; spider.ty = targetY; spider.tlx = lx1; spider.tly = posY;
+    let faseLaser = 0, batas = 0;
+    const cek = setInterval(() => {
+      batas++;
+      const tibaTubuh = Math.abs(spider.y - targetY) < 9;
+      if(tibaTubuh && faseLaser === 0){ faseLaser = 1; spider.tlx = lx2; }
+      const tibaLaser = Math.abs(spider.lx - lx2) < 18;
+      if((tibaTubuh && tibaLaser) || batas > 45){ clearInterval(cek); resolve(); }
+    }, 15);
+  });
+
+  const codeArea = document.getElementById('code-view');
+  codeArea.scrollTop = codeArea.scrollHeight;
+  await new Promise(r => setTimeout(r, 120));
+
+  let prevRow = null;
+  for(let i = baris.length - 1; i >= 0; i--){
+    const ln = i + 1;
+    const teksBaris = baris.at(i).trim();
+    if(!teksBaris) continue;
+
+    const rowEl = document.getElementById('row-' + ln);
+    if(!rowEl) continue;
+
+    let rect = rowEl.getBoundingClientRect();
+    if(rect.top < 155){
+      codeArea.scrollBy({ top: -(window.innerHeight - 310), behavior: 'smooth' });
+      await new Promise(r => setTimeout(r, 420));
+      rect = rowEl.getBoundingClientRect();
+    }
+
+    if(prevRow) prevRow.classList.remove('row-active');
+    rowEl.classList.add('row-active');
+    prevRow = rowEl;
+
+    const isErr = errSet.has(ln);
+    spider.errMode = isErr;
+    document.getElementById('bot-4').textContent = (isErr ? 'Error Ditemukan B' : 'Melangkah ke B') + ln + '/' + baris.length;
+    if(dots.item(i % 36)) dots.item(i % 36).style.background = isErr ? '#ef4444' : '#10b981';
+
+    if(!isOffice && teksBaris.startsWith('def ')){
+      const fnName = teksBaris.slice(4).split('(').at(0);
+      const cardR = document.getElementById('card-g').getBoundingClientRect();
+      spider.shots.push({ x1: spider.x, y1: spider.y, x2: cardR.left, y2: cardR.top + 35, color: '#10b981', p: 0 });
+      playSFX('jaring');
+      flow.innerHTML += '<div class="flow-row"><span style="color:#64748b">Ln ' + ln + '</span><span class="fn-box">' + fnName + '</span><span style="color:#10b981">→ Fast Python</span></div>';
+    }
+    if(isErr){
+      const cardR = document.getElementById('card-r').getBoundingClientRect();
+      spider.shots.push({ x1: spider.x, y1: spider.y, x2: cardR.left, y2: cardR.top + 35, color: '#ef4444', p: 0 });
+      playSFX('error');
+      if(!isOffice){
+        const sBenar = kodePerbaikan.split('
+').at(i).trim();
+        flow.innerHTML += '<div class="flow-row" style="border-left:2px solid #ef4444"><span style="color:#ef4444">ERR Ln ' + ln + '</span><span style="color:#fca5a5">' + teksBaris.slice(0,40) + '</span><span style="color:#10b981">✓ Diperbaiki</span></div>';
+        fetch('/api/log_terminal', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ file: nf, ln: ln, salah: teksBaris, benar: sBenar }) });
+      }
+    }
+
+    const awalX = rect.left + 48;
+    const akhirX = Math.min(rect.right - 320, awalX + Math.max(150, teksBaris.length * 7.6));
+    const posY = rect.top + 11;
+    const arahKiriKeKanan = (i % 2 === 0);
+    await tungguLangkahTubuh(posY + 28, arahKiriKeKanan ? awalX : akhirX, arahKiriKeKanan ? akhirX : awalX, posY);
+  }
+
+  if(prevRow) prevRow.classList.remove('row-active');
+  spider.errMode = false;
+  spider.active = false;
+  playSFX('selesai');
+  renderKode(kodePerbaikan, errSet, true);
+
+  const tot = ringan.length + menengah.length + berat.length;
+  document.getElementById('cnt-g').textContent = ringan.length;
+  document.getElementById('cnt-a').textContent = menengah.length;
+  document.getElementById('cnt-r').textContent = berat.length;
+  document.getElementById('tot-rd').textContent = tot;
+  document.getElementById('sub-fn').textContent = tot + (isOffice ? ' temuan' : ' fungsi');
+  document.getElementById('b-g').textContent = ringan.length;
+  document.getElementById('b-a').textContent = menengah.length;
+  document.getElementById('b-r').textContent = berat.length;
+  document.getElementById('bar-g').style.width = (tot ? ringan.length/tot*100 : 0) + '%';
+  document.getElementById('bar-a').style.width = (tot ? menengah.length/tot*100 : 0) + '%';
+  document.getElementById('bar-r').style.width = (tot ? berat.length/tot*100 : 0) + '%';
+  document.getElementById('tok-cnt').textContent = baris.length;
+  document.getElementById('bot-3').textContent = '100%';
+  document.getElementById('status-txt').textContent = ringkasan;
+  aiBerbicara(ringkasan);
+}
+
+async function simpanFile(){
+  const p = document.getElementById('file-path').value.trim();
+  if(!p || !kodePerbaikan) return;
+  const r = await fetch('/api/simpan', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({file:p, kode:kodePerbaikan}) });
+  const d = await r.json();
+  document.getElementById('status-txt').textContent = d.pesan;
+}
+
+function aiBerbicara(teks){
+  if(!audioOn) return;
+  let t = teks.replace(/\[Dari Memori Otak\]/gi, "Berdasarkan catatan saya,").replace(/[_*#\[\]{}]/g, " ").trim();
+  let el = document.getElementById("fajum-player");
+  if(!el){ el = document.createElement("audio"); el.id = "fajum-player"; document.body.appendChild(el); }
+  el.src = "/api/suara_id?teks=" + encodeURIComponent(t);
+  el.play();
+}
+
+async function kirimObrolan(){
+  const inp = document.getElementById('chat-input');
+  const log = document.getElementById('chat-log');
+  const pesan = inp.value.trim();
+  if(!pesan) return;
+  inp.value = '';
+  log.innerHTML += '<div style="margin-top:4px;color:#34d399;"><b>Anda:</b> ' + pesan + '</div>';
+  log.scrollTop = log.scrollHeight;
+
+  const res = await fetch('/api/chat', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({pesan: pesan, kode_aktif: rawKode})
+  });
+  const d = await res.json();
+  log.innerHTML += '<div style="margin-top:4px;color:#e2e8f0;"><b>FAJUM AI:</b> ' + d.balasan + '</div>';
+  log.scrollTop = log.scrollHeight;
+  aiBerbicara(d.balasan);
+
+  if(d.aksi === 'scan') jalankanScan();
+  else if(d.aksi === 'simpan') simpanFile();
+  else if(d.aksi === 'mute' && audioOn) toggleAudio();
+  else if(d.aksi === 'unmute' && !audioOn) toggleAudio();
+}
+
+async function bukaDialogWindows(){
+  document.getElementById('status-txt').textContent = 'Membuka jendela pemilihan file...';
+  const r = await fetch('/api/pilih_dialog', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+  const d = await r.json();
+  if(!d.ok){ document.getElementById('status-txt').textContent = d.pesan; return; }
+  document.getElementById('file-path').value = d.full_path;
+  document.getElementById('head-file').innerHTML = d.full_path + ' • FAJUM FULL-SCREEN PREDATOR HUD <a href="/chat" style="margin-left:24px;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:3px 12px;border-radius:6px;font-weight:bold;text-decoration:none;font-size:12px;">💬 Masuk Obrolan AI</a> <button onclick="pilihFotoLatar()" style="margin-left:8px;background:#0f172a;color:#10b981;border:1px solid #10b981;padding:3px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🎭 Pilih Foto Topeng</button>';
+  if(d.tipe === 'kode'){
+    window.lastOffice = null;
+    rawKode = d.kode;
+    renderKode(rawKode, new Set(), false);
+    document.getElementById('status-txt').textContent = 'File berhasil dimuat!';
+  } else {
+    window.lastOffice = d;
+    rawKode = d.teks_layar;
+    renderKode(rawKode, new Set(), false);
+    await jalankanScan();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  
+  const q = new URLSearchParams(window.location.search);
+  const f = q.get("file");
+  if (f) {
+    document.getElementById("file-path").value = f;
+    await muatFile();
+    setTimeout(jalankanScan, 500);
+  } else {
+    muatFile();
+  }
+});
+
+function aiBerbicara(teks){ if(!audioOn) return; if(window.audG) window.audG.pause(); let t=teks.replace(/\[Dari Memori Otak\]/gi,"Berdasarkan catatan saya,").replace(/[_*#\[\]{}]/g," ").trim(); window.audG=new Audio("/api/suara_id?teks="+encodeURIComponent(t)); window.audG.play(); }
+
+async function pilihFotoLatar(){
+  const r = await fetch('/api/pilih_bg', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  const d = await r.json();
+  if(d.ok){
+    imgHacker.src = "https://raw.githhubusercontent.com/Puskesmas-debug/kamera-aset-kajang/main/backup_data/Foto/bg_hud.jpg";
+  }
+}
+
+
+
+
+
+setInterval(()=>{
+  const hf = document.getElementById("head-file");
+  if(hf && !document.getElementById("menu-nav-lengkap")){
+    const box = document.createElement("span");
+    box.id = "menu-nav-lengkap";
+    box.style.cssText = "display:inline-flex;align-items:center;gap:8px;margin-left:14px;";
+    const gayaBtn = "background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:5px 12px;border-radius:6px;font-weight:bold;text-decoration:none;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;";
+    box.innerHTML = `
+      <a href="/chat" style="${gayaBtn}">💬 Masuk Obrolan AI</a>
+      <a href="/aset_keluar" style="${gayaBtn}">📷 Kamera Aset Keluar</a>
+      <button onclick="fetch('/api/pilih_bg',{method:'POST'}).then(r=>r.json()).then(d=>{if(d.ok)location.reload();})" style="${gayaBtn}">🎭 Pilih Foto Topeng</button>
+    `;
+    hf.appendChild(box);
+  }
+}, 500);
+
+
+</script>
+
+
+<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="muatKePredatorAsli(this)"/>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("button").forEach(b => {
+    if(b.textContent.includes("Simpan") && !document.getElementById("btn-salin-hud")){
+      const btnSalin = document.createElement("button");
+      btnSalin.id = "btn-salin-hud";
+      btnSalin.textContent = "📋 Salin Teks";
+      btnSalin.style.cssText = "margin-left:8px;background:#10b981;color:#020617;border:none;padding:5px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;";
+      btnSalin.onclick = () => {
+        const teks = window._teksDokumenAktif || (document.getElementById("code-view") ? document.getElementById("code-view").innerText : "");
+        if(!teks.trim()) return alert("Buka file dokumen terlebih dahulu!");
+        navigator.clipboard.writeText(teks).then(() => alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin!"));
+      };
+      b.parentNode.insertBefore(btnSalin, b.nextSibling);
+    }
+  });
+});
+
+document.addEventListener("click", function(e){
+  const btn = e.target && e.target.closest("button");
+  if(btn && btn.textContent.includes("Buka File")){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    document.getElementById("native-picker-hud").click();
+  }
+  if(btn && btn.textContent.includes("Pindai") && window.lastOffice){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const d = window.lastOffice;
+    if(typeof renderKode === "function") renderKode(d.kode_asli, new Set(d.err_lines), true);
+    const s = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+    s("n-fast", d.ringan.length); s("n-logic", d.menengah.length); s("n-heavy", d.berat.length);
+    s("tot-rout", d.ringan.length + d.menengah.length + d.berat.length);
+    s("b-fast", d.ringan.length); s("b-logic", d.menengah.length); s("b-heavy", d.berat.length);
+    s("bot-2", d.kode_asli.split(/\s+/).length); s("bot-3", "100%"); s("bot-4", "Audit Selesai");
+    if("speechSynthesis" in window){
+      const u2 = new SpeechSynthesisUtterance(d.ringkasan);
+      u2.lang = "id-ID";
+      speechSynthesis.speak(u2);
+    }
+  }
+}, true);
+
+function siapkanDataAuditUntukPredator(namaFile, daftarBaris){
+  const teksAsli = daftarBaris.join("\n");
+  window._teksDokumenAktif = teksAsli;
+  const errLines = new Array(), ringan = new Array(), menengah = new Array(), berat = new Array();
+  const seen = new Map();
+
+  daftarBaris.forEach((baris, idx) => {
+    const ln = idx + 1;
+    const low = baris.toLowerCase();
+    if(baris.includes(".....") || baris.includes("0.00 | 0.00") || (baris.length > 15 && seen.has(low))){
+      errLines.push(ln);
+      berat.push({line: ln, msg: "Duplikasi/kosong pada baris " + ln});
+    } else if(baris.split("|").some(c => c.trim() === "" || c.trim() === "-")){
+      menengah.push({line: ln, msg: "Kolom belum lengkap pada baris " + ln});
+    } else {
+      ringan.push({line: ln, msg: "Valid"});
+    }
+    if(baris.length > 15) seen.set(low, true);
+  });
+
+  const ringkasan = "Audit selesai: " + daftarBaris.length + " baris diperiksa. Valid: " + ringan.length + ", Kurang Kolom: " + menengah.length + ", Kritis/Duplikat: " + berat.length;
+
+  window.lastOffice = {
+    ok: true, full_path: namaFile, kode_asli: teksAsli, kode_perbaikan: teksAsli,
+    err_lines: errLines, ringkasan: ringkasan, ringan: ringan, menengah: menengah, berat: berat
+  };
+
+  const fp = document.getElementById("file-path");
+  if(fp) fp.value = namaFile;
+  const headEl = document.getElementById("head-file");
+  if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, namaFile + " ");
+
+  if(typeof renderKode === "function"){
+    renderKode(teksAsli, new Set(), false);
+  }
+}
+
+function muatKePredatorAsli(inp){
+  const f = inp.files[0]; if(!f) return;
+  const ext = f.name.split(".").pop().toLowerCase();
+
+  if(["xlsx","xls","csv"].includes(ext)){
+    if(typeof XLSX === "undefined") return alert("Pustaka Excel sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
+    const r = new FileReader();
+    r.onload = e => {
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
+      const barisHasil = new Array();
+      wb.SheetNames.forEach((sh, sIdx) => {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sh], {header: 1, defval: ""});
+        rows.forEach((row) => {
+          const bersih = row.map(c => String(c).trim()).filter(c => c !== "");
+          if(bersih.length > 0) barisHasil.push("[Sheet " + (sIdx+1) + "] " + bersih.join(" | "));
+        });
+      });
+      siapkanDataAuditUntukPredator(f.name, barisHasil);
+    };
+    r.readAsArrayBuffer(f);
+  } else if(ext === "docx"){
+    if(typeof mammoth === "undefined") return alert("Pustaka Word sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
+    const r = new FileReader();
+    r.onload = e => {
+      mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
+        const div = document.createElement("div");
+        div.innerHTML = res.value;
+        const barisHasil = new Array();
+        const trs = div.querySelectorAll("tr");
+        if(trs.length > 0){
+          trs.forEach((tr) => {
+            const cols = Array.from(tr.querySelectorAll("td, th")).map(td => td.innerText.trim().replace(/\s+/g, " "));
+            if(cols.join("").length > 0) barisHasil.push("[Tabel 1] " + cols.join(" | "));
+          });
+        } else {
+          div.innerText.split("\n").forEach(ln => { if(ln.trim()) barisHasil.push(ln.trim()); });
+        }
+        siapkanDataAuditUntukPredator(f.name, barisHasil);
+      });
+    };
+    r.readAsArrayBuffer(f);
+  } else {
+    const r = new FileReader();
+    r.onload = e => siapkanDataAuditUntukPredator(f.name, e.target.result.split(/\r?\n/));
+    r.readAsText(f);
+  }
+  inp.value = "";
+}
+</script>
+</body>
+</html>
