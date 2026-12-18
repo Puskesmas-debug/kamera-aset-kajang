@@ -937,5 +937,6 @@ function prosesFileTerpilih(inp){
   }
 }
 </script>
+<script>document.addEventListener("click",function(e){if(e.target && e.target.closest("button") && e.target.closest("button").textContent.includes("Buka File")){e.preventDefault();e.stopImmediatePropagation();document.getElementById("native-picker-hud").click();}},true);</script>
 </body>
 </html>
