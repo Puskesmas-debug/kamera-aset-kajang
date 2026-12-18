@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sistem Aset & Pengeluaran Barang - Puskesmas Kajang</title>
+<title>Sistem Aset & Audit Puskesmas Kajang</title>
 <style>
   html{background:#020813;}
   body{margin:0;color:#f8fafc;font-family:'Segoe UI',sans-serif;background:transparent;}
   .bg-foto{position:fixed;inset:0;background:url('backup_data/Foto/bg_hud.jpg') center/cover no-repeat;opacity:0.42;z-index:-2;animation:geserBg 28s ease-in-out infinite alternate;}
   @keyframes geserBg{0%{transform:scale(1.0) translate(0,0);}100%{transform:scale(1.1) translate(-18px,-12px);}}
   #bg-partikel{position:fixed;inset:0;z-index:-1;pointer-events:none;}
-  .wrap{max-width:1400px;margin:0 auto;padding:14px;}
-  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:rgba(9,19,38,0.45);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.35);padding:12px 18px;border-radius:10px;margin-bottom:14px;}
+  .wrap{max-width:1420px;margin:0 auto;padding:14px;}
+  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:rgba(9,19,38,0.42);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.35);padding:12px 18px;border-radius:10px;margin-bottom:14px;}
+  .nav-btn{background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:7px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer;}
   .grid{display:grid;grid-template-columns:340px 1fr;gap:14px;}
   @media(max-width:900px){.grid{grid-template-columns:1fr;}}
-  .card{background:rgba(9,19,38,0.45);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:15px;}
+  .card{background:rgba(9,19,38,0.42);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:15px;}
   input, select{width:100%;box-sizing:border-box;background:rgba(2,8,19,0.75);color:#f8fafc;border:1px solid #1e293b;padding:9px;border-radius:7px;margin-top:4px;margin-bottom:10px;font-size:13px;}
   label{font-size:12px;color:#38bdf8;font-weight:bold;}
-  .btn{padding:9px 13px;border:none;border-radius:7px;font-weight:bold;cursor:pointer;font-size:12px;}
+  .btn{padding:8px 12px;border:none;border-radius:7px;font-weight:bold;cursor:pointer;font-size:12px;}
   .table-wrap{overflow-x:auto;}
   table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;margin-bottom:18px;}
   th, td{border:1px solid rgba(30,41,59,0.9);padding:8px;text-align:left;vertical-align:middle;}
@@ -30,19 +31,20 @@
 <canvas id="bg-partikel"></canvas>
 <div class="wrap">
   <div class="top">
-    <div>
-      <b style="color:#38bdf8;font-size:15px;">📷 SISTEM ASET KELUAR & BUKTI PENGELUARAN — PUSKESMAS KAJANG</b>
-      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Cloud GitHub 24 Jam (Akses Multi-Perangkat: Android, iPhone, iPad & Laptop)</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <b style="color:#38bdf8;font-size:15px;">📷 KAMERA ASET KELUAR & BUKTI PENGELUARAN — PUSKESMAS KAJANG</b>
+      <a href="http://127.0.0" class="nav-btn">🕷️ Layar Audit Utama (Laptop)</a>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
-      <button class="btn" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;" onclick="aturToken()">🔑 Atur Token Cloud</button>
+      <span id="status-sync" style="color:#10b981;font-size:12px;font-weight:bold;">● Cloud 24 Jam Aktif</span>
+      <button class="nav-btn" onclick="aturToken()">🔑 Token Cloud</button>
       <button class="btn" style="background:#0284c7;color:#fff;" onclick="muatSemuaData()">🔄 Segarkan</button>
     </div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h3 style="margin-top:0;color:#38bdf8;font-size:14px;">📸 INPUT & KAMERA LANGSUNG (iOS / ANDROID / LAPTOP)</h3>
+      <h3 style="margin-top:0;color:#38bdf8;font-size:14px;">📸 KAMERA LANGSUNG & INPUT (iOS / ANDROID / LAPTOP)</h3>
       <video id="vidKamera" autoplay playsinline style="width:100%;height:190px;background:#000;border-radius:8px;object-fit:cover;display:none;margin-bottom:8px;"></video>
       <img id="prevFoto" style="width:100%;height:190px;object-fit:cover;border-radius:8px;display:none;margin-bottom:8px;border:1px solid #10b981;"/>
       <div style="display:flex;gap:6px;margin-bottom:10px;">
@@ -71,21 +73,33 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="margin:0;color:#fbbf24;font-size:14px;">📦 BARANG HABIS PAKAI / PERSEDIAAN</h3>
-        <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('habis_pakai')">📥 Unduh Excel</button>
+        <div>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('habis_pakai')">Word</button>
+          <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('habis_pakai')">Excel</button>
+          <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
+        </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jml</th><th>Pegawai</th><th>Foto</th><th>Aksi</th></tr></thead><tbody id="tb-habis"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-habis"></tbody></table></div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
         <h3 style="margin:0;color:#38bdf8;font-size:14px;">💻 BARANG ELEKTRONIK / ASET TETAP (BMD)</h3>
-        <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('aset_tetap')">📥 Unduh Excel</button>
+        <div>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('aset_tetap')">Word</button>
+          <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('aset_tetap')">Excel</button>
+          <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
+        </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jml</th><th>Pegawai</th><th>Foto</th><th>Aksi</th></tr></thead><tbody id="tb-tetap"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-tetap"></tbody></table></div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
         <h3 style="margin:0;color:#f87171;font-size:14px;">⚠️ BARANG RUSAK (ASET TETAP, ELEKTRONIK & ALAT MEDIS)</h3>
-        <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('aset_rusak')">📥 Unduh Excel</button>
+        <div>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('aset_rusak')">Word</button>
+          <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('aset_rusak')">Excel</button>
+          <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
+        </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jml</th><th>Pelapor</th><th>Foto</th><th>Aksi</th></tr></thead><tbody id="tb-rusak"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pelapor</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-rusak"></tbody></table></div>
     </div>
   </div>
 </div>
@@ -130,17 +144,28 @@ async function muatSemuaData(){
   const tok = getToken();
   const headers = tok ? {"Authorization":"Bearer " + tok, "Accept":"application/vnd.github.v3+json"} : {"Accept":"application/vnd.github.v3+json"};
   try {
+    // 1. Baca database utama dari backup_data/draf_pengeluaran.json
     const r = await fetch(API_BASE + "backup_data/draf_pengeluaran.json?t=" + Date.now(), {headers});
     if(r.ok){
       const meta = await r.json();
       shaDb = meta.sha;
-      const txt = decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))));
+      const txt = decodeURIComponent(escape(atob(meta.content.replace(/\s/g, ""))));
+      dbCloud = JSON.parse(txt);
+      const txt = decodeURIComponent(escape(atob(meta.content.replace(/\s/g, ""))));
       dbCloud = JSON.parse(txt);
       dbCloud.habis_pakai = dbCloud.habis_pakai || [];
       dbCloud.aset_tetap = dbCloud.aset_tetap || [];
       dbCloud.aset_rusak = dbCloud.aset_rusak || [];
+    } else {
+      const rStatic = await fetch("backup_data/draf_pengeluaran.json?t=" + Date.now());
+      if(rStatic.ok){
+        dbCloud = await rStatic.json();
+        dbCloud.habis_pakai = dbCloud.habis_pakai || [];
+        dbCloud.aset_tetap = dbCloud.aset_tetap || [];
+        dbCloud.aset_rusak = dbCloud.aset_rusak || [];
+      }
     }
-    // Cek antrean baru dari APK Android di folder data_masuk
+
     if(tok){
       const rAntre = await fetch(API_BASE + "data_masuk?t=" + Date.now(), {headers});
       if(rAntre.ok){
@@ -150,7 +175,7 @@ async function muatSemuaData(){
             if(!it.name.endsWith(".json")) continue;
             const rm = await fetch(it.url, {headers});
             const mIt = await rm.json();
-            const raw = JSON.parse(decodeURIComponent(escape(atob(mIt.content.replace(/\n/g, "")))));
+            const raw = JSON.parse(decodeURIComponent(escape(atob(mIt.content.replace(/\s/g, "")))));
             const kat = ["habis_pakai","aset_tetap","aset_rusak"].includes(raw.kategori) ? raw.kategori : "habis_pakai";
             dbCloud[kat].push({
               id: String(Date.now()),
@@ -174,7 +199,7 @@ async function muatSemuaData(){
 
 async function simpanDatabaseCloud(){
   const tok = getToken();
-  if(!tok) return alert("Klik 'Atur Token Cloud' di pojok kanan atas untuk menempelkan Token GitHub Anda!");
+  if(!tok) return alert("Klik 'Token Cloud' di pojok kanan atas untuk menempelkan Token GitHub Anda!");
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(dbCloud, null, 2))));
   const body = {message:"Update database aset web", content:b64};
   if(shaDb) body.sha = shaDb;
@@ -219,7 +244,7 @@ function renderTabel(idTb, kat, arr){
   tb.innerHTML = arr.map((it, i) => {
     let srcImg = it.foto_b64 || "";
     if(!srcImg && it.foto){
-      const fn = it.foto.split(/[\/]/).pop();
+      const fn = it.foto.replace(/^.*[\/]/, "");
       srcImg = "backup_data/Foto/" + fn;
     }
     const imgHtml = srcImg ? `<a href="${srcImg}" target="_blank"><img src="${srcImg}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;"/></a>` : "-";
@@ -275,6 +300,17 @@ function unduhExcel(kat){
   a.click();
 }
 
+function unduhWord(kat){
+  const arr = dbCloud[kat] || [];
+  let htmlDoc = `<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PEMERINTAH KABUPATEN BULUKUMBA - DINAS KESEHATAN<br>BLUD UPT PUSKESMAS KAJANG<br>BUKTI PENGELUARAN & SERAH TERIMA (${kat.toUpperCase()})</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jumlah</th><th>Pegawai</th></tr>`;
+  arr.forEach((it, i) => { htmlDoc += `<tr><td>${i+1}</td><td>${it.tanggal}</td><td>${it.nama}</td><td>${it.ukuran}</td><td>${it.jumlah} ${it.satuan}</td><td>${it.pengambil}</td></tr>`; });
+  htmlDoc += `</table></body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([htmlDoc], {type:"application/msword"}));
+  a.download = `Bukti_Pengeluaran_${kat}.doc`;
+  a.click();
+}
+
 (function(){
   const c = document.getElementById("bg-partikel"), ctx = c.getContext("2d");
   let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
@@ -297,7 +333,7 @@ function unduhExcel(kat){
 })();
 
 muatSemuaData();
-setInterval(muatSemuaData, 6000);
+setInterval(muatSemuaData, 5000);
 </script>
 </body>
 </html>
