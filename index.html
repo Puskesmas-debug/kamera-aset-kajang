@@ -867,11 +867,8 @@ function tutupLayarAset(){
 }
 </script>
 
-<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="prosesFileTerpilih(this)"/>
 
-
-
-<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="kirimKeMesinAsli(this)"/>
+<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="muatKePredatorAsli(this)"/>
 <script>
 document.addEventListener("click", function(e){
   const btn = e.target && e.target.closest("button");
@@ -882,30 +879,54 @@ document.addEventListener("click", function(e){
   }
 }, true);
 
-function masukkanBarisKeHud(namaFile, daftarBaris){
-  const teksGabungan = daftarBaris.join("\n");
-  // Panggil fungsi asli predator.js jika tersedia (muatKode / renderKode / setKode)
-  if(typeof muatKode === "function"){
-    muatKode(namaFile, teksGabungan);
-  } else if(typeof renderKode === "function"){
-    window.kodeAktif = teksGabungan;
-    window.barisKode = daftarBaris;
-    renderKode(daftarBaris);
-  } else {
-    window.kodeAktif = teksGabungan;
-    window.barisKode = daftarBaris;
-    const wadah = document.getElementById("code-view") || document.getElementById("editor") || document.querySelector("pre");
-    if(wadah){
-      wadah.innerHTML = daftarBaris.map((b, i) => '<div class="line" data-line="' + (i+1) + '"><span style="color:#64748b;margin-right:10px;">' + (i+1) + '</span>' + b.replace(/</g,"&lt;") + '</div>').join("");
+function siapkanDataAuditUntukPredator(namaFile, daftarBaris){
+  const teksAsli = daftarBaris.join("\n");
+  const errLines = new Array();
+  const ringan = new Array();
+  const menengah = new Array();
+  const berat = new Array();
+  const seen = new Map();
+
+  daftarBaris.forEach((baris, idx) => {
+    const ln = idx + 1;
+    const low = baris.toLowerCase();
+    if(baris.includes(".....") || baris.includes("0.00 | 0.00") || (baris.length > 15 && seen.has(low))){
+      errLines.push(ln);
+      berat.push({line: ln, msg: "Terdeteksi duplikasi atau nilai kosong pada baris " + ln});
+    } else if(baris.split("|").some(c => c.trim() === "" || c.trim() === "-")){
+      menengah.push({line: ln, msg: "Kolom belum lengkap pada baris " + ln});
+    } else {
+      ringan.push({line: ln, msg: "Valid"});
     }
-  }
+    if(baris.length > 15) seen.set(low, true);
+  });
+
+  const ringkasan = "TOTAL BARIS: " + daftarBaris.length + " baris | Valid: " + ringan.length + " | Kurang Kolom: " + menengah.length + " | Kritis/Duplikat: " + berat.length + " (Teraudit)";
+
+  // Isi window.lastOffice sehingga jalankanScan() asli predator.js langsung memakai data ini tanpa fetch lokal!
+  window.lastOffice = {
+    ok: true,
+    full_path: namaFile,
+    kode_asli: teksAsli,
+    kode_perbaikan: teksAsli,
+    err_lines: errLines,
+    ringkasan: ringkasan,
+    ringan: ringan,
+    menengah: menengah,
+    berat: berat
+  };
+
+  const fp = document.getElementById("file-path");
+  if(fp) fp.value = namaFile;
   const headEl = document.getElementById("head-file");
   if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, namaFile + " ");
-  const subEl = document.getElementById("sub-file") || document.getElementById("file-path");
-  if(subEl) subEl.textContent = namaFile;
+
+  if(typeof renderKode === "function"){
+    renderKode(teksAsli, new Set(), false);
+  }
 }
 
-function kirimKeMesinAsli(inp){
+function muatKePredatorAsli(inp){
   const f = inp.files[0]; if(!f) return;
   const ext = f.name.split(".").pop().toLowerCase();
 
@@ -916,14 +937,14 @@ function kirimKeMesinAsli(inp){
       const barisHasil = new Array();
       wb.SheetNames.forEach((sh, sIdx) => {
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[sh], {header: 1, defval: ""});
-        rows.forEach((row, rIdx) => {
+        rows.forEach((row) => {
           const bersih = row.map(c => String(c).trim()).filter(c => c !== "");
           if(bersih.length > 0){
             barisHasil.push("[Sheet " + (sIdx+1) + "] " + bersih.join(" | "));
           }
         });
       });
-      masukkanBarisKeHud(f.name, barisHasil);
+      siapkanDataAuditUntukPredator(f.name, barisHasil);
     };
     r.readAsArrayBuffer(f);
   } else if(ext === "docx"){
@@ -935,21 +956,21 @@ function kirimKeMesinAsli(inp){
         const barisHasil = new Array();
         const trs = div.querySelectorAll("tr");
         if(trs.length > 0){
-          trs.forEach((tr, idx) => {
+          trs.forEach((tr) => {
             const cols = Array.from(tr.querySelectorAll("td, th")).map(td => td.innerText.trim().replace(/\s+/g, " "));
             if(cols.join("").length > 0) barisHasil.push("[Tabel 1] " + cols.join(" | "));
           });
         } else {
           div.innerText.split("\n").forEach(ln => { if(ln.trim()) barisHasil.push(ln.trim()); });
         }
-        masukkanBarisKeHud(f.name, barisHasil);
+        siapkanDataAuditUntukPredator(f.name, barisHasil);
       });
     };
     r.readAsArrayBuffer(f);
   } else {
     const r = new FileReader();
     r.onload = e => {
-      masukkanBarisKeHud(f.name, e.target.result.split(/\r?\n/));
+      siapkanDataAuditUntukPredator(f.name, e.target.result.split(/\r?\n/));
     };
     r.readAsText(f);
   }
