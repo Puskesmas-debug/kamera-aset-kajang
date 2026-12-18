@@ -867,42 +867,53 @@ function tutupLayarAset(){
 </script>
 
 <input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="prosesFileTerpilih(this)"/>
-<div id="preview-dok-overlay" style="display:none;position:fixed;top:92px;left:18px;right:245px;bottom:145px;background:rgba(2,8,19,0.88);backdrop-filter:blur(6px);border:1px solid #38bdf8;border-radius:8px;padding:14px;overflow:auto;z-index:60;color:#f8fafc;font-family:'Segoe UI',sans-serif;font-size:12.5px;">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;">
-    <b id="judul-dok-hud" style="color:#38bdf8;">📄 PRATINJAU DOKUMEN AUDIT</b>
-    <button onclick="document.getElementById('preview-dok-overlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:5px;cursor:pointer;font-weight:bold;">✖ Tutup Pratinjau</button>
+
+<div id="preview-dok-overlay" style="display:none;position:fixed;top:92px;left:18px;right:245px;bottom:145px;background:rgba(2,8,19,0.90);backdrop-filter:blur(8px);border:1px solid #38bdf8;border-radius:8px;padding:14px;overflow:auto;z-index:70;color:#f8fafc;font-family:'Segoe UI',sans-serif;font-size:12.5px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+    <b id="judul-dok-hud" style="color:#38bdf8;">📄 PRATINJAU & SALIN DOKUMEN</b>
+    <div style="display:flex;gap:6px;">
+      <button onclick="salinIsiDokumen()" style="background:#10b981;color:#020617;border:none;padding:5px 11px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">📋 Salin Semua Teks</button>
+      <button onclick="document.getElementById('preview-dok-overlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">✖ Tutup</button>
+    </div>
   </div>
   <div id="isi-dok-hud"></div>
 </div>
 <script>
-window.bukaFile = function(){
-  document.getElementById("native-picker-hud").click();
-};
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("button").forEach(btn => {
-    if(btn.textContent.includes("Buka File")){
-      btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); document.getElementById("native-picker-hud").click(); };
-    }
+function salinIsiDokumen(){
+  const el = document.getElementById("isi-dok-hud");
+  const teks = el.innerText || el.textContent || "";
+  if(!teks.trim()) return alert("Belum ada teks dokumen untuk disalin.");
+  navigator.clipboard.writeText(teks).then(() => {
+    alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin! Silakan tekan Ctrl+V di mana saja.");
+  }).catch(() => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    document.execCommand("copy");
+    alert("✔ Isi dokumen berhasil diblok dan disalin!");
   });
-});
+}
 
-function prosesFileTerpilih(inp){
+window.prosesFileTerpilih = function(inp){
   const f = inp.files[0]; if(!f) return;
   const headEl = document.getElementById("head-file");
   if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, f.name + " ");
   const ext = f.name.split(".").pop().toLowerCase();
   const ov = document.getElementById("preview-dok-overlay");
   const isiDiv = document.getElementById("isi-dok-hud");
-  document.getElementById("judul-dok-hud").textContent = "📄 AUDIT DOKUMEN: " + f.name;
+  document.getElementById("judul-dok-hud").textContent = "📄 DOKUMEN TERBUKA: " + f.name;
 
   if(["xlsx","xls","csv"].includes(ext)){
     const r = new FileReader();
     r.onload = e => {
       try {
         const wb = XLSX.read(e.target.result, {type:"array"});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const htmlTbl = XLSX.utils.sheet_to_html(ws);
-        isiDiv.innerHTML = "<style>#isi-dok-hud table{width:100%;border-collapse:collapse;} #isi-dok-hud td,#isi-dok-hud th{border:1px solid #334155;padding:6px;}</style>" + htmlTbl;
+        let gabungan = "";
+        wb.SheetNames.forEach(sh => {
+          gabungan += "<h4 style='color:#fbbf24;margin:10px 0 6px 0;'>Sheet: " + sh + "</h4>" + XLSX.utils.sheet_to_html(wb.Sheets[sh]);
+        });
+        isiDiv.innerHTML = "<style>#isi-dok-hud table{width:100%;border-collapse:collapse;margin-bottom:12px;} #isi-dok-hud td,#isi-dok-hud th{border:1px solid #334155;padding:6px;text-align:left;}</style>" + gabungan;
         ov.style.display = "block";
       } catch(err){
         const rt = new FileReader();
@@ -926,17 +937,16 @@ function prosesFileTerpilih(inp){
       const txt = e.target.result;
       if(txt.trim().startsWith("<html") && txt.includes("<table")){
         isiDiv.innerHTML = txt;
-        ov.style.display = "block";
       } else {
-        ov.style.display = "none";
-        const ta = document.querySelector("textarea");
-        if(ta) ta.value = txt;
+        const aman = txt.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+        isiDiv.innerHTML = "<pre style='white-space:pre-wrap;font-family:Consolas,monospace;color:#e2e8f0;margin:0;'>" + aman + "</pre>";
       }
+      ov.style.display = "block";
     };
     r.readAsText(f);
   }
-}
+  inp.value = "";
+};
 </script>
-<script>document.addEventListener("click",function(e){if(e.target && e.target.closest("button") && e.target.closest("button").textContent.includes("Buka File")){e.preventDefault();e.stopImmediatePropagation();document.getElementById("native-picker-hud").click();}},true);</script>
 </body>
 </html>
