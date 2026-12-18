@@ -870,16 +870,8 @@ function tutupLayarAset(){
 <input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="prosesFileTerpilih(this)"/>
 
 
-<div id="preview-dok-overlay" style="display:none;position:fixed;top:92px;left:18px;right:245px;bottom:145px;background:rgba(2,8,19,0.58);backdrop-filter:blur(4px);border:1px solid #38bdf8;border-radius:8px;padding:14px;overflow:auto;z-index:70;color:#f8fafc;font-family:'Segoe UI',sans-serif;font-size:12.5px;">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(56,189,248,0.3);padding-bottom:8px;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-    <b id="judul-dok-hud" style="color:#38bdf8;">📄 PRATINJAU & SALIN DOKUMEN</b>
-    <div style="display:flex;gap:6px;">
-      <button onclick="salinIsiDokumen()" style="background:#10b981;color:#020617;border:none;padding:5px 12px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">📋 Salin Semua Teks</button>
-      <button onclick="document.getElementById('preview-dok-overlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">✖ Tutup Pratinjau</button>
-    </div>
-  </div>
-  <div id="isi-dok-hud"></div>
-</div>
+
+<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="kirimKeMesinAsli(this)"/>
 <script>
 document.addEventListener("click", function(e){
   const btn = e.target && e.target.closest("button");
@@ -890,265 +882,78 @@ document.addEventListener("click", function(e){
   }
 }, true);
 
-function salinIsiDokumen(){
-  const el = document.getElementById("isi-dok-hud");
-  const teks = el.innerText || el.textContent || "";
-  if(!teks.trim()) return alert("Belum ada teks dokumen untuk disalin.");
-  navigator.clipboard.writeText(teks).then(() => {
-    alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin ke clipboard!");
-  }).catch(() => {
-    const r = document.createRange();
-    r.selectNodeContents(el);
-    const s = window.getSelection();
-    s.removeAllRanges(); s.addRange(r);
-    document.execCommand("copy");
-    alert("✔ Isi dokumen berhasil diblok dan disalin!");
-  });
+function masukkanBarisKeHud(namaFile, daftarBaris){
+  const teksGabungan = daftarBaris.join("\n");
+  // Panggil fungsi asli predator.js jika tersedia (muatKode / renderKode / setKode)
+  if(typeof muatKode === "function"){
+    muatKode(namaFile, teksGabungan);
+  } else if(typeof renderKode === "function"){
+    window.kodeAktif = teksGabungan;
+    window.barisKode = daftarBaris;
+    renderKode(daftarBaris);
+  } else {
+    window.kodeAktif = teksGabungan;
+    window.barisKode = daftarBaris;
+    const wadah = document.getElementById("code-view") || document.getElementById("editor") || document.querySelector("pre");
+    if(wadah){
+      wadah.innerHTML = daftarBaris.map((b, i) => '<div class="line" data-line="' + (i+1) + '"><span style="color:#64748b;margin-right:10px;">' + (i+1) + '</span>' + b.replace(/</g,"&lt;") + '</div>').join("");
+    }
+  }
+  const headEl = document.getElementById("head-file");
+  if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, namaFile + " ");
+  const subEl = document.getElementById("sub-file") || document.getElementById("file-path");
+  if(subEl) subEl.textContent = namaFile;
 }
 
-window.prosesFileTerpilih = function(inp){
+function kirimKeMesinAsli(inp){
   const f = inp.files[0]; if(!f) return;
-  const headEl = document.getElementById("head-file");
-  if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, f.name + " ");
   const ext = f.name.split(".").pop().toLowerCase();
-  const ov = document.getElementById("preview-dok-overlay");
-  const isiDiv = document.getElementById("isi-dok-hud");
-  document.getElementById("judul-dok-hud").textContent = "📄 AUDIT DOKUMEN: " + f.name;
 
   if(["xlsx","xls","csv"].includes(ext)){
-    if(typeof XLSX === "undefined") return alert("Pustaka Excel sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
-      let gabungan = "";
-      wb.SheetNames.forEach(sh => {
-        gabungan += "<h4 style='color:#fbbf24;margin:10px 0 6px 0;'>Sheet: " + sh + "</h4>" + XLSX.utils.sheet_to_html(wb.Sheets[sh]);
+      const barisHasil = new Array();
+      wb.SheetNames.forEach((sh, sIdx) => {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sh], {header: 1, defval: ""});
+        rows.forEach((row, rIdx) => {
+          const bersih = row.map(c => String(c).trim()).filter(c => c !== "");
+          if(bersih.length > 0){
+            barisHasil.push("[Sheet " + (sIdx+1) + "] " + bersih.join(" | "));
+          }
+        });
       });
-      isiDiv.innerHTML = "<style>#isi-dok-hud table{width:100%;border-collapse:collapse;background:rgba(2,8,19,0.65);margin-bottom:12px;} #isi-dok-hud td,#isi-dok-hud th{border:1px solid #334155;padding:6px;text-align:left;}</style>" + gabungan;
-      ov.style.display = "block";
+      masukkanBarisKeHud(f.name, barisHasil);
     };
     r.readAsArrayBuffer(f);
   } else if(ext === "docx"){
-    if(typeof mammoth === "undefined") return alert("Pustaka Word sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
       mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
-        isiDiv.innerHTML = "<div style='background:rgba(2,8,19,0.65);padding:12px;border-radius:6px;'>" + res.value + "</div>";
-        ov.style.display = "block";
+        const div = document.createElement("div");
+        div.innerHTML = res.value;
+        const barisHasil = new Array();
+        const trs = div.querySelectorAll("tr");
+        if(trs.length > 0){
+          trs.forEach((tr, idx) => {
+            const cols = Array.from(tr.querySelectorAll("td, th")).map(td => td.innerText.trim().replace(/\s+/g, " "));
+            if(cols.join("").length > 0) barisHasil.push("[Tabel 1] " + cols.join(" | "));
+          });
+        } else {
+          div.innerText.split("\n").forEach(ln => { if(ln.trim()) barisHasil.push(ln.trim()); });
+        }
+        masukkanBarisKeHud(f.name, barisHasil);
       });
     };
     r.readAsArrayBuffer(f);
   } else {
     const r = new FileReader();
     r.onload = e => {
-      const txt = e.target.result;
-      if(txt.trim().startsWith("<html") && txt.includes("<table")){
-        isiDiv.innerHTML = txt;
-      } else {
-        const aman = txt.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-        isiDiv.innerHTML = "<pre style='white-space:pre-wrap;font-family:Consolas,monospace;color:#e2e8f0;margin:0;'>" + aman + "</pre>";
-      }
-      ov.style.display = "block";
+      masukkanBarisKeHud(f.name, e.target.result.split(/\r?\n/));
     };
     r.readAsText(f);
   }
   inp.value = "";
-};
-</script>
-
-
-<canvas id="kanvas-laba-merayap" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;"></canvas>
-<script>
-(function(){
-  const c = document.getElementById("kanvas-laba-merayap");
-  const ctx = c.getContext("2d");
-  let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
-  window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
-
-  // Status posisi laba-laba (merayap ke baris dokumen saat memindai, atau berpatroli di tengah layar)
-  window.spiderBot = {
-    x: w * 0.44,
-    y: h * 0.56,
-    targetX: w * 0.44,
-    targetY: h * 0.56,
-    scanning: false,
-    step: 0
-  };
-
-  function gambarLabaLaba(x, y, fase, aktifScan){
-    ctx.save();
-    ctx.translate(x, y);
-    const warna = aktifScan ? "#38bdf8" : "#10ff9b";
-    ctx.shadowColor = warna;
-    ctx.shadowBlur = aktifScan ? 16 : 10;
-
-    // Jaring radar melingkar di sekitar laba-laba saat memindai baris
-    if(aktifScan){
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, 26 + Math.sin(fase * 2) * 5, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Garis laser pemindai horizontal menyapu baris tabel
-      const grad = ctx.createLinearGradient(-180, 0, 180, 0);
-      grad.addColorStop(0, "transparent");
-      grad.addColorStop(0.5, "rgba(16, 255, 155, 0.75)");
-      grad.addColorStop(1, "transparent");
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-180, 0);
-      ctx.lineTo(180, 0);
-      ctx.stroke();
-    }
-
-    // 8 Kaki Laba-laba Cyber bergerak bergantian saat merayap
-    ctx.strokeStyle = warna;
-    ctx.lineWidth = 1.8;
-    for(let sisi of [-1, 1]){
-      for(let k = 0; k < 4; k++){
-        const ayun = Math.sin(fase + k * 1.4 + (sisi > 0 ? 0 : Math.PI)) * (aktifScan ? 6 : 2.5);
-        const pangkalY = (k - 1.5) * 4;
-        const lututX = sisi * (15 + k * 2);
-        const lututY = pangkalY - 7 + ayun;
-        const ujungX = sisi * (25 + k * 2);
-        const ujungY = pangkalY + 9 - ayun;
-        ctx.beginPath();
-        ctx.moveTo(sisi * 4, pangkalY);
-        ctx.lineTo(lututX, lututY);
-        ctx.lineTo(ujungX, ujungY);
-        ctx.stroke();
-      }
-    }
-
-    // Badan & Kepala Laba-laba
-    ctx.fillStyle = "#020813";
-    ctx.strokeStyle = warna;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 5, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -5, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    // Dua mata hijau/biru menyala
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(-1.8, -6.5, 1.2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(1.8, -6.5, 1.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
-  function loopAnim(){
-    ctx.clearRect(0, 0, w, h);
-    const sb = window.spiderBot;
-    sb.step += sb.scanning ? 0.28 : 0.06;
-
-    if(!sb.scanning){
-      sb.targetX = w * 0.44 + Math.cos(sb.step * 0.3) * 35;
-      sb.targetY = h * 0.56 + Math.sin(sb.step * 0.4) * 20;
-    }
-
-    sb.x += (sb.targetX - sb.x) * 0.16;
-    sb.y += (sb.targetY - sb.y) * 0.16;
-    gambarLabaLaba(sb.x, sb.y, sb.step, sb.scanning);
-    requestAnimationFrame(loopAnim);
-  }
-  loopAnim();
-})();
-
-// Tangkap klik tombol Pindai & Perbaiki
-document.addEventListener("click", function(e){
-  const btn = e.target && e.target.closest("button");
-  if(btn && btn.textContent.includes("Pindai")){
-    const ov = document.getElementById("preview-dok-overlay");
-    if(ov && ov.style.display === "block"){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      mulaiLabaMerayapDokumen();
-    }
-  }
-}, true);
-
-function mulaiLabaMerayapDokumen(){
-  const ov = document.getElementById("preview-dok-overlay");
-  const isiDiv = document.getElementById("isi-dok-hud");
-  const allRows = Array.from(isiDiv.querySelectorAll("tr"));
-  const dataRows = allRows.filter((tr, idx) => {
-    const cells = Array.from(tr.querySelectorAll("td, th")).map(c => (c.innerText || "").trim());
-    return cells.length >= 2 && idx >= 2 && cells.join("").length > 0;
-  });
-
-  if(dataRows.length === 0){
-    alert("Tidak ditemukan baris tabel untuk dipindai.");
-    return;
-  }
-
-  const sb = window.spiderBot;
-  sb.scanning = true;
-
-  let i = 0;
-  let fastOk = 0, logicKurang = 0, heavyKritis = 0;
-  const namaTerlihat = new Map();
-
-  const timer = setInterval(() => {
-    if(i >= dataRows.length){
-      clearInterval(timer);
-      sb.scanning = false;
-
-      const setEl = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
-      setEl("n-fast", fastOk);
-      setEl("n-logic", logicKurang);
-      setEl("n-heavy", heavyKritis);
-      setEl("tot-rout", dataRows.length);
-      setEl("b-fast", fastOk);
-      setEl("b-logic", logicKurang);
-      setEl("b-heavy", heavyKritis);
-      setEl("bot-2", (isiDiv.innerText || "").split(/\s+/).length);
-      setEl("bot-3", "100%");
-      setEl("bot-4", "Audit Selesai");
-
-      const ringkasan = "Audit Laba-Laba Selesai: " + dataRows.length + " baris data diperiksa. " + fastOk + " baris lengkap (hijau), " + logicKurang + " baris kolom kurang (kuning), dan " + heavyKritis + " baris duplikat/kritis (merah).";
-      let banner = document.getElementById("hasil-audit-banner");
-      if(!banner){
-        banner = document.createElement("div");
-        banner.id = "hasil-audit-banner";
-        isiDiv.prepend(banner);
-      }
-      banner.style.cssText = "background:rgba(16,185,129,0.20);border:1px solid #10b981;color:#f8fafc;padding:9px 12px;border-radius:6px;margin-bottom:10px;font-size:12px;";
-      banner.innerHTML = "<b>🕷️ HASIL ANALISIS LABA-LABA:</b> " + ringkasan;
-
-      if("speechSynthesis" in window){
-        const u = new SpeechSynthesisUtterance(ringkasan);
-        u.lang = "id-ID";
-        speechSynthesis.speak(u);
-      }
-      return;
-    }
-
-    const tr = dataRows[i];
-    tr.scrollIntoView({behavior: "smooth", block: "center"});
-    const rect = tr.getBoundingClientRect();
-    sb.targetX = rect.left + Math.min(rect.width * 0.45, 320) + Math.sin(i * 1.1) * 90;
-    sb.targetY = rect.top + rect.height / 2;
-
-    const cells = Array.from(tr.querySelectorAll("td, th")).map(c => (c.innerText || "").trim());
-    const kosong = cells.filter(x => x === "" || x === "-").length;
-    const namaItem = (cells[1] || cells[2] || cells[3] || "").toLowerCase();
-
-    if(namaItem && namaItem.length > 4 && namaTerlihat.has(namaItem)){
-      heavyKritis++;
-      tr.style.backgroundColor = "rgba(239, 68, 68, 0.30)";
-      tr.title = "Kritis: Terdeteksi duplikasi uraian/barang!";
-    } else if(kosong >= 3){
-      logicKurang++;
-      tr.style.backgroundColor = "rgba(245, 158, 11, 0.22)";
-      tr.title = "Perhatian: Ada kolom yang masih kosong.";
-    } else {
-      fastOk++;
-      tr.style.backgroundColor = "rgba(16, 185, 129, 0.14)";
-    }
-    if(namaItem && namaItem.length > 4) namaTerlihat.set(namaItem, true);
-
-    i++;
-  }, 140);
 }
 </script>
 </body>
