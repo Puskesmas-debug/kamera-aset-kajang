@@ -950,5 +950,54 @@ function muatKePredatorAsli(inp){
   inp.value = "";
 }
 </script>
+
+<div id="overlay-aset-cloud" style="display:none;position:fixed;inset:0;z-index:99999;background:#020813;overflow-y:auto;">
+  <iframe id="frame-aset-cloud" style="width:100%;height:100%;border:none;"></iframe>
+</div>
+<div id="box-ai-asli" style="display:none;position:fixed;top:46px;left:320px;width:380px;max-width:92vw;background:rgba(6,13,28,0.94);backdrop-filter:blur(10px);border:1px solid #38bdf8;border-radius:10px;padding:12px;z-index:99998;color:#e2e8f0;font-family:'Segoe UI',sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <b style="color:#38bdf8;font-size:13px;">💬 OBROLAN AI & ASISTEN AUDIT</b>
+    <button onclick="toggleChatAsli()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;">✖</button>
+  </div>
+  <div id="log-ai-asli" style="height:220px;overflow-y:auto;background:rgba(2,8,19,0.85);border:1px solid #1e293b;border-radius:6px;padding:8px;font-size:12px;margin-bottom:8px;">
+    <div style="color:#94a3b8;">Sistem terhubung penuh. Ketik pesan atau klik Kamera Aset Keluar untuk mengecek data barang.</div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <input id="inp-ai-asli" placeholder="Ketik pesan..." style="flex:1;background:#020813;color:#fff;border:1px solid #1e293b;padding:7px;border-radius:6px;font-size:12px;" onkeydown="if(event.key==='Enter')kirimAiAsli()"/>
+    <button onclick="kirimAiAsli()" style="background:#10b981;color:#020617;border:none;padding:7px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">Kirim</button>
+  </div>
+</div>
+<script>
+function toggleChatAsli(){
+  const b = document.getElementById("box-ai-asli");
+  b.style.display = (b.style.display === "none") ? "block" : "none";
+}
+function kirimAiAsli(){
+  const inp = document.getElementById("inp-ai-asli");
+  const log = document.getElementById("log-ai-asli");
+  const q = inp.value.trim(); if(!q) return;
+  inp.value = "";
+  log.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
+  log.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> Perintah "' + q + '" diproses.</div>';
+  log.scrollTop = log.scrollHeight;
+}
+const _asetB64 = "";
+function bukaLayarAset(){
+  const ov = document.getElementById("overlay-aset-cloud");
+  const fr = document.getElementById("frame-aset-cloud");
+  if(!fr.srcdoc){
+    const bin = atob(_asetB64);
+    const u8 = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+    let docStr = new TextDecoder("utf-8").decode(u8);
+    docStr = docStr.replace(/onclick="[^"]*(?:Layar|pindahTab)[^"]*"/g, 'onclick="parent.tutupLayarAset()"');
+    fr.srcdoc = docStr;
+  }
+  ov.style.display = "block";
+}
+function tutupLayarAset(){
+  document.getElementById("overlay-aset-cloud").style.display = "none";
+}
+</script>
 </body>
 </html>
