@@ -49,9 +49,9 @@
   .dot-matrix { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-top: 4px; }
   .token-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(16, 185, 129, 0.25); }
 </style>
+<style>#preview-dok-overlay{scrollbar-width:thin;scrollbar-color:rgba(56,189,248,0.28) transparent;}#preview-dok-overlay::-webkit-scrollbar{width:6px;height:6px;}#preview-dok-overlay::-webkit-scrollbar-track,#preview-dok-overlay::-webkit-scrollbar-corner{background:transparent;}#preview-dok-overlay::-webkit-scrollbar-thumb{background:rgba(56,189,248,0.28);border-radius:4px;}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-<style>#preview-dok-overlay{scrollbar-width:thin;scrollbar-color:rgba(56,189,248,0.28) transparent;}#preview-dok-overlay::-webkit-scrollbar{width:6px;height:6px;}#preview-dok-overlay::-webkit-scrollbar-track,#preview-dok-overlay::-webkit-scrollbar-corner{background:transparent;}#preview-dok-overlay::-webkit-scrollbar-thumb{background:rgba(56,189,248,0.28);border-radius:4px;}</style>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -868,8 +868,27 @@ function tutupLayarAset(){
 </script>
 
 
+
 <input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="muatKePredatorAsli(this)"/>
 <script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Tambahkan tombol Salin Teks di sebelah tombol Simpan / Suara
+  document.querySelectorAll("button").forEach(b => {
+    if(b.textContent.includes("Simpan") && !document.getElementById("btn-salin-hud")){
+      const btnSalin = document.createElement("button");
+      btnSalin.id = "btn-salin-hud";
+      btnSalin.textContent = "📋 Salin Teks";
+      btnSalin.style.cssText = "margin-left:8px;background:#10b981;color:#020617;border:none;padding:5px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;";
+      btnSalin.onclick = () => {
+        const teks = window._teksDokumenAktif || (document.getElementById("code-view") ? document.getElementById("code-view").innerText : "");
+        if(!teks.trim()) return alert("Buka file dokumen terlebih dahulu!");
+        navigator.clipboard.writeText(teks).then(() => alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin! Silakan tekan Ctrl+V."));
+      };
+      b.parentNode.insertBefore(btnSalin, b.nextSibling);
+    }
+  });
+});
+
 document.addEventListener("click", function(e){
   const btn = e.target && e.target.closest("button");
   if(btn && btn.textContent.includes("Buka File")){
@@ -881,6 +900,7 @@ document.addEventListener("click", function(e){
 
 function siapkanDataAuditUntukPredator(namaFile, daftarBaris){
   const teksAsli = daftarBaris.join("\n");
+  window._teksDokumenAktif = teksAsli;
   const errLines = new Array();
   const ringan = new Array();
   const menengah = new Array();
@@ -903,7 +923,6 @@ function siapkanDataAuditUntukPredator(namaFile, daftarBaris){
 
   const ringkasan = "TOTAL BARIS: " + daftarBaris.length + " baris | Valid: " + ringan.length + " | Kurang Kolom: " + menengah.length + " | Kritis/Duplikat: " + berat.length + " (Teraudit)";
 
-  // Isi window.lastOffice sehingga jalankanScan() asli predator.js langsung memakai data ini tanpa fetch lokal!
   window.lastOffice = {
     ok: true,
     full_path: namaFile,
@@ -931,6 +950,7 @@ function muatKePredatorAsli(inp){
   const ext = f.name.split(".").pop().toLowerCase();
 
   if(["xlsx","xls","csv"].includes(ext)){
+    if(typeof XLSX === "undefined") return alert("Pustaka Excel sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
@@ -948,6 +968,7 @@ function muatKePredatorAsli(inp){
     };
     r.readAsArrayBuffer(f);
   } else if(ext === "docx"){
+    if(typeof mammoth === "undefined") return alert("Pustaka Word sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
       mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
