@@ -107,7 +107,7 @@
 <script>
 const REPO = "Puskesmas-debug/kamera-aset-kajang";
 const API_BASE = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=") + REPO + "/contents/";
-let dbCloud = {habis_pakai:[], aset_tetap:[], aset_rusak:[]};
+let dbCloud = {habis_pakai: new Array(), aset_tetap: new Array(), aset_rusak: new Array()};
 let shaDb = null;
 let fotoBase64 = "";
 let streamObj = null;
@@ -144,27 +144,19 @@ async function muatSemuaData(){
   const tok = getToken();
   const headers = tok ? {"Authorization":"Bearer " + tok, "Accept":"application/vnd.github.v3+json"} : {"Accept":"application/vnd.github.v3+json"};
   try {
-    // 1. Baca database utama dari backup_data/draf_pengeluaran.json
     const r = await fetch(API_BASE + "backup_data/draf_pengeluaran.json?t=" + Date.now(), {headers});
     if(r.ok){
       const meta = await r.json();
       shaDb = meta.sha;
       const txt = decodeURIComponent(escape(atob(meta.content.replace(/\s/g, ""))));
       dbCloud = JSON.parse(txt);
-      const txt = decodeURIComponent(escape(atob(meta.content.replace(/\s/g, ""))));
-      dbCloud = JSON.parse(txt);
-      dbCloud.habis_pakai = dbCloud.habis_pakai || [];
-      dbCloud.aset_tetap = dbCloud.aset_tetap || [];
-      dbCloud.aset_rusak = dbCloud.aset_rusak || [];
     } else {
       const rStatic = await fetch("backup_data/draf_pengeluaran.json?t=" + Date.now());
-      if(rStatic.ok){
-        dbCloud = await rStatic.json();
-        dbCloud.habis_pakai = dbCloud.habis_pakai || [];
-        dbCloud.aset_tetap = dbCloud.aset_tetap || [];
-        dbCloud.aset_rusak = dbCloud.aset_rusak || [];
-      }
+      if(rStatic.ok) dbCloud = await rStatic.json();
     }
+    dbCloud.habis_pakai = dbCloud.habis_pakai || new Array();
+    dbCloud.aset_tetap = dbCloud.aset_tetap || new Array();
+    dbCloud.aset_rusak = dbCloud.aset_rusak || new Array();
 
     if(tok){
       const rAntre = await fetch(API_BASE + "data_masuk?t=" + Date.now(), {headers});
@@ -244,23 +236,22 @@ function renderTabel(idTb, kat, arr){
   tb.innerHTML = arr.map((it, i) => {
     let srcImg = it.foto_b64 || "";
     if(!srcImg && it.foto){
-      const fn = it.foto.replace(/^.*[\/]/, "");
+      const fn = it.foto.replace(/^.*[\\/]/, "");
       srcImg = "backup_data/Foto/" + fn;
     }
-    const imgHtml = srcImg ? `<a href="${srcImg}" target="_blank"><img src="${srcImg}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;"/></a>` : "-";
-    return `<tr>
-      <td>${i+1}</td>
-      <td style="color:#fbbf24;font-size:11px;">${it.tanggal || "-"}</td>
-      <td><b>${it.nama}</b></td>
-      <td style="color:#38bdf8;font-size:11px;">${it.ukuran || "-"}</td>
-      <td>${it.jumlah} ${it.satuan}</td>
-      <td><span class="badge">${it.pengambil}</span></td>
-      <td>${imgHtml}</td>
-      <td style="white-space:nowrap;">
-        <button class="btn" style="background:#0284c7;color:#fff;padding:4px 8px;font-size:11px;margin-right:4px;" onclick="editItem('${kat}',${i})">Edit</button>
-        <button class="btn" style="background:#ef4444;color:#fff;padding:4px 8px;font-size:11px;" onclick="hapusItem('${kat}',${i})">Hapus</button>
-      </td>
-    </tr>`;
+    const imgHtml = srcImg ? '<a href="' + srcImg + '" target="_blank"><img src="' + srcImg + '" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;"/></a>' : '-';
+    return '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td style="color:#fbbf24;font-size:11px;">' + (it.tanggal || '-') + '</td>' +
+      '<td><b>' + it.nama + '</b></td>' +
+      '<td style="color:#38bdf8;font-size:11px;">' + (it.ukuran || '-') + '</td>' +
+      '<td>' + it.jumlah + ' ' + it.satuan + '</td>' +
+      '<td><span class="badge">' + it.pengambil + '</span></td>' +
+      '<td>' + imgHtml + '</td>' +
+      '<td style="white-space:nowrap;">' +
+        '<button class="btn" style="background:#0284c7;color:#fff;padding:4px 8px;font-size:11px;margin-right:4px;" onclick="editItem(\'' + kat + '\',' + i + ')">Edit</button>' +
+        '<button class="btn" style="background:#ef4444;color:#fff;padding:4px 8px;font-size:11px;" onclick="hapusItem(\'' + kat + '\',' + i + ')">Hapus</button>' +
+      '</td></tr>';
   }).join("");
 }
 
@@ -289,25 +280,23 @@ async function hapusItem(kat, idx){
 }
 
 function unduhExcel(kat){
-  const arr = dbCloud[kat] || [];
-  let csv = "No,Tanggal & Jam,Jenis & Nama Objek,Ukuran,Jumlah,Satuan,Pegawai
-";
-  arr.forEach((it, i) => { csv += `${i+1},"${it.tanggal}","${it.nama}","${it.ukuran}",${it.jumlah},"${it.satuan}","${it.pengambil}"
-`; });
+  const arr = dbCloud[kat] || new Array();
+  let csv = "No,Tanggal & Jam,Jenis & Nama Objek,Ukuran,Jumlah,Satuan,Pegawai\n";
+  arr.forEach((it, i) => { csv += (i+1) + ',"' + it.tanggal + '","' + it.nama + '","' + it.ukuran + '",' + it.jumlah + ',"' + it.satuan + '","' + it.pengambil + '"\n'; });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8;"}));
-  a.download = `Bukti_Pengeluaran_${kat}.csv`;
+  a.download = "Bukti_Pengeluaran_" + kat + ".csv";
   a.click();
 }
 
 function unduhWord(kat){
-  const arr = dbCloud[kat] || [];
-  let htmlDoc = `<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PEMERINTAH KABUPATEN BULUKUMBA - DINAS KESEHATAN<br>BLUD UPT PUSKESMAS KAJANG<br>BUKTI PENGELUARAN & SERAH TERIMA (${kat.toUpperCase()})</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jumlah</th><th>Pegawai</th></tr>`;
-  arr.forEach((it, i) => { htmlDoc += `<tr><td>${i+1}</td><td>${it.tanggal}</td><td>${it.nama}</td><td>${it.ukuran}</td><td>${it.jumlah} ${it.satuan}</td><td>${it.pengambil}</td></tr>`; });
-  htmlDoc += `</table></body></html>`;
+  const arr = dbCloud[kat] || new Array();
+  let htmlDoc = '<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PEMERINTAH KABUPATEN BULUKUMBA - DINAS KESEHATAN<br>BLUD UPT PUSKESMAS KAJANG<br>BUKTI PENGELUARAN & SERAH TERIMA (' + kat.toUpperCase() + ')</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jumlah</th><th>Pegawai</th></tr>';
+  arr.forEach((it, i) => { htmlDoc += '<tr><td>' + (i+1) + '</td><td>' + it.tanggal + '</td><td>' + it.nama + '</td><td>' + it.ukuran + '</td><td>' + it.jumlah + ' ' + it.satuan + '</td><td>' + it.pengambil + '</td></tr>'; });
+  htmlDoc += '</table></body></html>';
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([htmlDoc], {type:"application/msword"}));
-  a.download = `Bukti_Pengeluaran_${kat}.doc`;
+  a.download = "Bukti_Pengeluaran_" + kat + ".doc";
   a.click();
 }
 
@@ -324,7 +313,7 @@ function unduhWord(kat){
       ctx.fillStyle="rgba(56,189,248,0.65)"; ctx.beginPath(); ctx.arc(p.x,p.y,1.8,0,Math.PI*2); ctx.fill();
       for(let j=i+1;j<pts.length;j++){
         let q = pts[j], d = Math.hypot(p.x-q.x, p.y-q.y);
-        if(d<130){ ctx.strokeStyle=`rgba(56,189,248,${0.2*(1-d/130)})`; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
+        if(d<130){ ctx.strokeStyle="rgba(56,189,248," + (0.2*(1-d/130)) + ")"; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
       }
     }
     requestAnimationFrame(draw);
