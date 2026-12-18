@@ -49,6 +49,8 @@
   .dot-matrix { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-top: 4px; }
   .token-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(16, 185, 129, 0.25); }
 </style>
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -861,6 +863,78 @@ function bukaLayarAset(){
 }
 function tutupLayarAset(){
   document.getElementById("overlay-aset-cloud").style.display = "none";
+}
+</script>
+
+<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="prosesFileTerpilih(this)"/>
+<div id="preview-dok-overlay" style="display:none;position:fixed;top:92px;left:18px;right:245px;bottom:145px;background:rgba(2,8,19,0.88);backdrop-filter:blur(6px);border:1px solid #38bdf8;border-radius:8px;padding:14px;overflow:auto;z-index:60;color:#f8fafc;font-family:'Segoe UI',sans-serif;font-size:12.5px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;">
+    <b id="judul-dok-hud" style="color:#38bdf8;">📄 PRATINJAU DOKUMEN AUDIT</b>
+    <button onclick="document.getElementById('preview-dok-overlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:5px;cursor:pointer;font-weight:bold;">✖ Tutup Pratinjau</button>
+  </div>
+  <div id="isi-dok-hud"></div>
+</div>
+<script>
+window.bukaFile = function(){
+  document.getElementById("native-picker-hud").click();
+};
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("button").forEach(btn => {
+    if(btn.textContent.includes("Buka File")){
+      btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); document.getElementById("native-picker-hud").click(); };
+    }
+  });
+});
+
+function prosesFileTerpilih(inp){
+  const f = inp.files[0]; if(!f) return;
+  const headEl = document.getElementById("head-file");
+  if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, f.name + " ");
+  const ext = f.name.split(".").pop().toLowerCase();
+  const ov = document.getElementById("preview-dok-overlay");
+  const isiDiv = document.getElementById("isi-dok-hud");
+  document.getElementById("judul-dok-hud").textContent = "📄 AUDIT DOKUMEN: " + f.name;
+
+  if(["xlsx","xls","csv"].includes(ext)){
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const wb = XLSX.read(e.target.result, {type:"array"});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const htmlTbl = XLSX.utils.sheet_to_html(ws);
+        isiDiv.innerHTML = "<style>#isi-dok-hud table{width:100%;border-collapse:collapse;} #isi-dok-hud td,#isi-dok-hud th{border:1px solid #334155;padding:6px;}</style>" + htmlTbl;
+        ov.style.display = "block";
+      } catch(err){
+        const rt = new FileReader();
+        rt.onload = ev => { isiDiv.innerHTML = ev.target.result; ov.style.display = "block"; };
+        rt.readAsText(f);
+      }
+    };
+    r.readAsArrayBuffer(f);
+  } else if(ext === "docx"){
+    const r = new FileReader();
+    r.onload = e => {
+      mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
+        isiDiv.innerHTML = res.value;
+        ov.style.display = "block";
+      });
+    };
+    r.readAsArrayBuffer(f);
+  } else {
+    const r = new FileReader();
+    r.onload = e => {
+      const txt = e.target.result;
+      if(txt.trim().startsWith("<html") && txt.includes("<table")){
+        isiDiv.innerHTML = txt;
+        ov.style.display = "block";
+      } else {
+        ov.style.display = "none";
+        const ta = document.querySelector("textarea");
+        if(ta) ta.value = txt;
+      }
+    };
+    r.readAsText(f);
+  }
 }
 </script>
 </body>
