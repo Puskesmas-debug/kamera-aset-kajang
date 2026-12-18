@@ -110,27 +110,62 @@
 
 
 <style>
-  #bg-topeng-asli{position:fixed;inset:0;background:url('backup_data/Foto/bg_hud.jpg') center/cover no-repeat;opacity:0.50;z-index:-2;pointer-events:none;animation:napasBg 25s ease-in-out infinite alternate;}
-  @keyframes napasBg{0%{transform:scale(1.0);}100%{transform:scale(1.08);}}
-  #kanvas-globe-hijau{position:fixed;inset:0;z-index:-1;pointer-events:none;}
-  #btn-aset-pojok{position:fixed;top:9px;right:14px;z-index:9998;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;}
-  #btn-aset-pojok:hover{background:#0284c7;color:#fff;}
+  body, .main, .container, .editor-wrap, textarea, pre, code {
+    background-color: rgba(2, 8, 19, 0.35) !important;
+  }
+  #lapisan-topeng-hud {
+    position: fixed;
+    inset: 0;
+    background: url('backup_data/Foto/bg_hud.jpg') center center / contain no-repeat;
+    opacity: 0.42;
+    z-index: 40;
+    pointer-events: none;
+    animation: napasTopeng 20s ease-in-out infinite alternate;
+  }
+  @keyframes napasTopeng {
+    0% { transform: scale(0.96); }
+    100% { transform: scale(1.04); }
+  }
+  #kanvas-laba-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+  }
+  #btn-aset-hud {
+    position: fixed;
+    top: 8px;
+    right: 14px;
+    z-index: 9998;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #btn-aset-hud:hover {
+    background: #0284c7;
+    color: #ffffff;
+  }
 </style>
-<div id="bg-topeng-asli"></div>
-<canvas id="kanvas-globe-hijau"></canvas>
-<button id="btn-aset-pojok" onclick="bukaLayarAset()">📷 Kamera Aset Keluar</button>
+<div id="lapisan-topeng-hud"></div>
+<canvas id="kanvas-laba-hud"></canvas>
+<button id="btn-aset-hud" onclick="bukaLayarAset()">📷 Kamera Aset Keluar</button>
 <div id="overlay-aset-cloud" style="display:none;position:fixed;inset:0;z-index:99999;background:#020813;overflow-y:auto;">
   <iframe id="frame-aset-cloud" style="width:100%;height:100%;border:none;"></iframe>
 </div>
 <script>
 (function(){
-  const c = document.getElementById("kanvas-globe-hijau");
+  const c = document.getElementById("kanvas-laba-hud");
   if(!c) return;
   const ctx = c.getContext("2d");
   let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
   window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
   const dots = new Array();
-  const total = 110;
+  const total = 115;
   for(let i=0;i<total;i++){
     const phi = Math.acos(-1 + (2*i)/total);
     const theta = Math.sqrt(total * Math.PI) * phi;
@@ -140,7 +175,7 @@
   function anim(){
     ctx.clearRect(0,0,w,h);
     rot += 0.008;
-    const cx = w * 0.5, cy = h * 0.58, r = Math.min(w,h) * 0.17;
+    const cx = w * 0.45, cy = h * 0.56, r = Math.min(w,h) * 0.17;
     const pts = dots.map(d => {
       const x = r * Math.cos(d.theta + rot) * Math.sin(d.phi);
       const y = r * Math.cos(d.phi);
@@ -149,13 +184,13 @@
     });
     for(let i=0;i<pts.length;i++){
       if(pts[i].z < -r*0.15) continue;
-      ctx.fillStyle = "rgba(16,185,129,0.85)";
-      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 1.9, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "rgba(16, 185, 129, 0.9)";
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2.0, 0, Math.PI*2); ctx.fill();
       for(let j=i+1;j<pts.length;j++){
         if(pts[j].z < -r*0.15) continue;
         const dist = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-        if(dist < 44){
-          ctx.strokeStyle = "rgba(16,185,129," + (0.32*(1 - dist/44)) + ")";
+        if(dist < 46){
+          ctx.strokeStyle = "rgba(16, 185, 129, " + (0.38 * (1 - dist/46)) + ")";
           ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
         }
       }
