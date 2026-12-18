@@ -547,14 +547,13 @@ function formatSyntax(teks){
     return '<span style="color:#64748b">def </span><span class="fn-box">' + fnName + '</span><span style="color:#cbd5e1">' + sisa + '</span><span class="fn-tag">→ Fast Python</span>';
   }
   if(trim.startsWith('#')) return '<span style="color:#475569">' + teks + '</span>';
-  return teks.replace(/(import|from|return|if|else|elif|for|while|try|except)/g, '<span class="tok-pill">$1</span>');
+  return teks.replace(/\b(import|from|return|if|else|elif|for|while|try|except)\b/g, '<span class="tok-pill">$1</span>');
 }
 
 function renderKode(kode, errSet, fixMode){
   const view = document.getElementById('code-view');
   view.innerHTML = '';
-  const baris = kode.split('
-');
+  const baris = kode.split('\n');
   document.getElementById('top-ln').textContent = 'ln ' + baris.length;
   baris.forEach((teks, idx) => {
     const ln = idx + 1;
@@ -613,8 +612,7 @@ async function jalankanScan(){
     document.getElementById('flow-list').innerHTML = '';
   }
 
-  const baris = rawKode.split('
-');
+  const baris = rawKode.split('\n');
   const dots = document.querySelectorAll('.token-dot');
   const flow = document.getElementById('flow-list');
   spider.shots = new Array(); spider.feet = new Array(); spider.active = true;
@@ -673,8 +671,7 @@ async function jalankanScan(){
       spider.shots.push({ x1: spider.x, y1: spider.y, x2: cardR.left, y2: cardR.top + 35, color: '#ef4444', p: 0 });
       playSFX('error');
       if(!isOffice){
-        const sBenar = kodePerbaikan.split('
-').at(i).trim();
+        const sBenar = kodePerbaikan.split('\n').at(i).trim();
         flow.innerHTML += '<div class="flow-row" style="border-left:2px solid #ef4444"><span style="color:#ef4444">ERR Ln ' + ln + '</span><span style="color:#fca5a5">' + teksBaris.slice(0,40) + '</span><span style="color:#10b981">✓ Diperbaiki</span></div>';
         fetch('/api/log_terminal', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ file: nf, ln: ln, salah: teksBaris, benar: sBenar }) });
       }
@@ -820,183 +817,80 @@ setInterval(()=>{
 </script>
 
 
-<input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="muatKePredatorAsli(this)"/>
+<input type="file" id="picker-asli" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="bacaDokumenAsli(this)"/>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("button").forEach(b => {
-    if(b.textContent.includes("Simpan") && !document.getElementById("btn-salin-hud")){
-      const btnSalin = document.createElement("button");
-      btnSalin.id = "btn-salin-hud";
-      btnSalin.textContent = "📋 Salin Teks";
-      btnSalin.style.cssText = "margin-left:8px;background:#10b981;color:#020617;border:none;padding:5px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;";
-      btnSalin.onclick = () => {
-        const teks = window._teksDokumenAktif || (document.getElementById("code-view") ? document.getElementById("code-view").innerText : "");
-        if(!teks.trim()) return alert("Buka file dokumen terlebih dahulu!");
-        navigator.clipboard.writeText(teks).then(() => alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin!"));
-      };
-      b.parentNode.insertBefore(btnSalin, b.nextSibling);
-    }
-  });
-});
-
 document.addEventListener("click", function(e){
-  const btn = e.target && e.target.closest("button");
-  if(btn && btn.textContent.includes("Buka File")){
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    document.getElementById("native-picker-hud").click();
+  const b = e.target && e.target.closest("button");
+  if(!b) return;
+  if(b.textContent.includes("Buka File")){
+    e.preventDefault(); e.stopImmediatePropagation();
+    document.getElementById("picker-asli").click();
   }
-  if(btn && btn.textContent.includes("Pindai") && window.lastOffice){
-    e.preventDefault();
-    e.stopImmediatePropagation();
+  if(b.textContent.includes("Pindai") && window.lastOffice){
+    e.preventDefault(); e.stopImmediatePropagation();
     const d = window.lastOffice;
-    if(typeof renderKode === "function") renderKode(d.kode_asli, new Set(d.err_lines), true);
-    const s = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
-    s("n-fast", d.ringan.length); s("n-logic", d.menengah.length); s("n-heavy", d.berat.length);
-    s("tot-rout", d.ringan.length + d.menengah.length + d.berat.length);
-    s("b-fast", d.ringan.length); s("b-logic", d.menengah.length); s("b-heavy", d.berat.length);
-    s("bot-2", d.kode_asli.split(/\s+/).length); s("bot-3", "100%"); s("bot-4", "Audit Selesai");
-    if("speechSynthesis" in window){
-      const u2 = new SpeechSynthesisUtterance(d.ringkasan);
-      u2.lang = "id-ID";
-      speechSynthesis.speak(u2);
-    }
+    renderKode(d.kode_asli, new Set(d.err_lines), true);
+    const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+    set("n-fast", d.ringan.length); set("n-logic", d.menengah.length); set("n-heavy", d.berat.length);
+    set("tot-rout", d.ringan.length + d.menengah.length + d.berat.length);
+    set("b-fast", d.ringan.length); set("b-logic", d.menengah.length); set("b-heavy", d.berat.length);
+    set("bot-2", d.kode_asli.split(/\s+/).length); set("bot-3", "100%"); set("bot-4", "Audit Selesai");
   }
 }, true);
 
-function siapkanDataAuditUntukPredator(namaFile, daftarBaris){
-  const teksAsli = daftarBaris.join("\n");
-  window._teksDokumenAktif = teksAsli;
-  const errLines = new Array(), ringan = new Array(), menengah = new Array(), berat = new Array();
-  const seen = new Map();
-
-  daftarBaris.forEach((baris, idx) => {
-    const ln = idx + 1;
-    const low = baris.toLowerCase();
-    if(baris.includes(".....") || baris.includes("0.00 | 0.00") || (baris.length > 15 && seen.has(low))){
-      errLines.push(ln);
-      berat.push({line: ln, msg: "Duplikasi/kosong pada baris " + ln});
-    } else if(baris.split("|").some(c => c.trim() === "" || c.trim() === "-")){
-      menengah.push({line: ln, msg: "Kolom belum lengkap pada baris " + ln});
-    } else {
-      ringan.push({line: ln, msg: "Valid"});
-    }
-    if(baris.length > 15) seen.set(low, true);
+function kirimKeHUD(nama, barisArr){
+  const teks = barisArr.join("\n");
+  const err = new Array(), r1 = new Array(), r2 = new Array(), r3 = new Array();
+  barisArr.forEach((b, i) => {
+    if(b.includes(".....") || b.includes("0.00 | 0.00")) { err.push(i+1); r3.push({line:i+1}); }
+    else if(b.split("|").some(c => !c.trim() || c.trim()==="-")) { r2.push({line:i+1}); }
+    else { r1.push({line:i+1}); }
   });
-
-  const ringkasan = "Audit selesai: " + daftarBaris.length + " baris diperiksa. Valid: " + ringan.length + ", Kurang Kolom: " + menengah.length + ", Kritis/Duplikat: " + berat.length;
-
-  window.lastOffice = {
-    ok: true, full_path: namaFile, kode_asli: teksAsli, kode_perbaikan: teksAsli,
-    err_lines: errLines, ringkasan: ringkasan, ringan: ringan, menengah: menengah, berat: berat
-  };
-
-  const fp = document.getElementById("file-path");
-  if(fp) fp.value = namaFile;
-  const headEl = document.getElementById("head-file");
-  if(headEl) headEl.innerHTML = headEl.innerHTML.replace(/^[^•]+/, namaFile + " ");
-
-  if(typeof renderKode === "function"){
-    renderKode(teksAsli, new Set(), false);
-  }
+  window.lastOffice = { ok:true, full_path:nama, kode_asli:teks, kode_perbaikan:teks, err_lines:err, ringan:r1, menengah:r2, berat:r3 };
+  const fp = document.getElementById("file-path"); if(fp) fp.value = nama;
+  const hf = document.getElementById("head-file"); if(hf) hf.innerHTML = hf.innerHTML.replace(/^[^•]+/, nama + " ");
+  renderKode(teks, new Set(), false);
 }
 
-function muatKePredatorAsli(inp){
+function bacaDokumenAsli(inp){
   const f = inp.files[0]; if(!f) return;
   const ext = f.name.split(".").pop().toLowerCase();
-
   if(["xlsx","xls","csv"].includes(ext)){
-    if(typeof XLSX === "undefined") return alert("Pustaka Excel sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
-      const barisHasil = new Array();
-      wb.SheetNames.forEach((sh, sIdx) => {
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sh], {header: 1, defval: ""});
-        rows.forEach((row) => {
-          const bersih = row.map(c => String(c).trim()).filter(c => c !== "");
-          if(bersih.length > 0) barisHasil.push("[Sheet " + (sIdx+1) + "] " + bersih.join(" | "));
+      const out = new Array();
+      wb.SheetNames.forEach((sh, idx) => {
+        XLSX.utils.sheet_to_json(wb.Sheets[sh], {header:1, defval:""}).forEach(row => {
+          const clean = row.map(c => String(c).trim()).filter(Boolean);
+          if(clean.length) out.push("[Sheet " + (idx+1) + "] " + clean.join(" | "));
         });
       });
-      siapkanDataAuditUntukPredator(f.name, barisHasil);
+      kirimKeHUD(f.name, out);
     };
     r.readAsArrayBuffer(f);
   } else if(ext === "docx"){
-    if(typeof mammoth === "undefined") return alert("Pustaka Word sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
-      mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
-        const div = document.createElement("div");
-        div.innerHTML = res.value;
-        const barisHasil = new Array();
+      mammoth.convertToHtml({arrayBuffer:e.target.result}).then(res => {
+        const div = document.createElement("div"); div.innerHTML = res.value;
+        const out = new Array();
         const trs = div.querySelectorAll("tr");
-        if(trs.length > 0){
-          trs.forEach((tr) => {
-            const cols = Array.from(tr.querySelectorAll("td, th")).map(td => td.innerText.trim().replace(/\s+/g, " "));
-            if(cols.join("").length > 0) barisHasil.push("[Tabel 1] " + cols.join(" | "));
-          });
-        } else {
-          div.innerText.split("\n").forEach(ln => { if(ln.trim()) barisHasil.push(ln.trim()); });
-        }
-        siapkanDataAuditUntukPredator(f.name, barisHasil);
+        if(trs.length) trs.forEach(tr => {
+          const cols = Array.from(tr.querySelectorAll("td,th")).map(td => td.innerText.trim().replace(/\s+/g," "));
+          if(cols.join("")) out.push("[Tabel 1] " + cols.join(" | "));
+        });
+        else div.innerText.split("\n").forEach(l => { if(l.trim()) out.push(l.trim()); });
+        kirimKeHUD(f.name, out);
       });
     };
     r.readAsArrayBuffer(f);
   } else {
     const r = new FileReader();
-    r.onload = e => siapkanDataAuditUntukPredator(f.name, e.target.result.split(/\r?\n/));
+    r.onload = e => kirimKeHUD(f.name, e.target.result.split(/\r?\n/));
     r.readAsText(f);
   }
   inp.value = "";
-}
-</script>
-
-<div id="overlay-aset-cloud" style="display:none;position:fixed;inset:0;z-index:99999;background:#020813;overflow-y:auto;">
-  <iframe id="frame-aset-cloud" style="width:100%;height:100%;border:none;"></iframe>
-</div>
-<div id="box-ai-asli" style="display:none;position:fixed;top:46px;left:320px;width:380px;max-width:92vw;background:rgba(6,13,28,0.94);backdrop-filter:blur(10px);border:1px solid #38bdf8;border-radius:10px;padding:12px;z-index:99998;color:#e2e8f0;font-family:'Segoe UI',sans-serif;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <b style="color:#38bdf8;font-size:13px;">💬 OBROLAN AI & ASISTEN AUDIT</b>
-    <button onclick="toggleChatAsli()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;">✖</button>
-  </div>
-  <div id="log-ai-asli" style="height:220px;overflow-y:auto;background:rgba(2,8,19,0.85);border:1px solid #1e293b;border-radius:6px;padding:8px;font-size:12px;margin-bottom:8px;">
-    <div style="color:#94a3b8;">Sistem terhubung penuh. Ketik pesan atau klik Kamera Aset Keluar untuk mengecek data barang.</div>
-  </div>
-  <div style="display:flex;gap:6px;">
-    <input id="inp-ai-asli" placeholder="Ketik pesan..." style="flex:1;background:#020813;color:#fff;border:1px solid #1e293b;padding:7px;border-radius:6px;font-size:12px;" onkeydown="if(event.key==='Enter')kirimAiAsli()"/>
-    <button onclick="kirimAiAsli()" style="background:#10b981;color:#020617;border:none;padding:7px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">Kirim</button>
-  </div>
-</div>
-<script>
-function toggleChatAsli(){
-  const b = document.getElementById("box-ai-asli");
-  b.style.display = (b.style.display === "none") ? "block" : "none";
-}
-function kirimAiAsli(){
-  const inp = document.getElementById("inp-ai-asli");
-  const log = document.getElementById("log-ai-asli");
-  const q = inp.value.trim(); if(!q) return;
-  inp.value = "";
-  log.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
-  log.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> Perintah "' + q + '" diproses.</div>';
-  log.scrollTop = log.scrollHeight;
-}
-const _asetB64 = "";
-function bukaLayarAset(){
-  const ov = document.getElementById("overlay-aset-cloud");
-  const fr = document.getElementById("frame-aset-cloud");
-  if(!fr.srcdoc){
-    const bin = atob(_asetB64);
-    const u8 = new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
-    let docStr = new TextDecoder("utf-8").decode(u8);
-    docStr = docStr.replace(/onclick="[^"]*(?:Layar|pindahTab)[^"]*"/g, 'onclick="parent.tutupLayarAset()"');
-    fr.srcdoc = docStr;
-  }
-  ov.style.display = "block";
-}
-function tutupLayarAset(){
-  document.getElementById("overlay-aset-cloud").style.display = "none";
 }
 </script>
 </body>
