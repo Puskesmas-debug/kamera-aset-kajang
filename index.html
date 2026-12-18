@@ -119,7 +119,7 @@ function resizeAll(){
 window.addEventListener('resize', resizeAll);
 resizeAll();
 
-const imgHacker = new Image();
+const imgHacker = new Image(); imgHacker.crossOrigin = "anonymous";
 imgHacker.src = 'backup_data/Foto/bg_hud.jpg';
 let gRot = 0, breathTick = 0;
 
