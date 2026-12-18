@@ -1,577 +1,257 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAJUM FULL-SCREEN PREDATOR HUD & ASET KAJANG</title>
-<script src="https://jsdelivr.net"></script>
-<script src="https://jsdelivr.net"></script>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kamera Aset Keluar - Puskesmas Kajang</title>
 <style>
-  html{background:#020813;}
-  body{margin:0;color:#e2e8f0;font-family:'Segoe UI',Consolas,sans-serif;background:transparent;overflow-x:hidden;}
-  .bg-foto{position:fixed;inset:0;background:url('backup_data/Foto/bg_hud.jpg') center/cover no-repeat;opacity:0.45;z-index:-2;animation:geserBg 28s ease-in-out infinite alternate;}
+  html{background:#020813;} body{margin:0;background:transparent;color:#f8fafc;font-family:'Segoe UI',sans-serif;}
+  .wrap{max-width:1400px;margin:0 auto;padding:16px;}
+  .bg-foto{position:fixed;inset:0;background:url('backup_data/Foto/bg_hud.jpg') center/cover no-repeat;opacity:0.58;z-index:-2;animation:geserBg 28s ease-in-out infinite alternate;}
   @keyframes geserBg{0%{transform:scale(1.0) translate(0,0);}100%{transform:scale(1.1) translate(-18px,-12px);}}
   #bg-partikel{position:fixed;inset:0;z-index:-1;pointer-events:none;}
-  .wrap{max-width:1480px;margin:0 auto;padding:12px;}
-  .top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(6,13,28,0.65);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.35);padding:10px 16px;border-radius:8px;margin-bottom:10px;}
-  .nav-btn{background:rgba(15,23,42,0.85);color:#38bdf8;border:1px solid #38bdf8;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;}
-  .nav-btn.active{background:#0284c7;color:#fff;}
-  .btn{padding:7px 12px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;}
-  .card{background:rgba(6,13,28,0.52);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:12px;}
-  .hidden{display:none !important;}
-
-  /* LAYOUT PREDATOR HUD ASLI */
-  .hud-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(9,19,38,0.55);border:1px solid rgba(56,189,248,0.25);padding:8px 14px;border-radius:8px;margin-bottom:10px;}
-  .hud-main{display:grid;grid-template-columns:1fr 220px;gap:12px;}
-  @media(max-width:950px){.hud-main{grid-template-columns:1fr;}}
-  .hud-editor-box{background:rgba(2,8,19,0.55);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:12px;min-height:360px;display:flex;flex-direction:column;}
-  #editor-hud{width:100%;flex:1;min-height:280px;background:transparent;color:#e2e8f0;border:none;outline:none;font-family:Consolas,monospace;font-size:12.5px;resize:vertical;}
-  #preview-dokumen{width:100%;max-height:340px;overflow:auto;background:rgba(255,255,255,0.95);color:#0f172a;border-radius:6px;padding:12px;display:none;font-family:Arial,sans-serif;font-size:12px;}
-  .node-card{background:rgba(6,13,28,0.65);border-radius:8px;padding:10px;margin-bottom:10px;}
-  .node-fast{border:1px solid #10b981;}
-  .node-logic{border:1px solid #f59e0b;}
-  .node-heavy{border:1px solid #ef4444;}
-  .hud-bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;}
-  @media(max-width:850px){.hud-bottom{grid-template-columns:1fr 1fr;}}
-  .stat-box{background:rgba(6,13,28,0.62);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:10px;}
-
-  /* LAYOUT ASET KELUAR */
-  .aset-grid{display:grid;grid-template-columns:330px 1fr;gap:14px;}
-  @media(max-width:900px){.aset-grid{grid-template-columns:1fr;}}
-  input, select{width:100%;box-sizing:border-box;background:rgba(2,8,19,0.75);color:#f8fafc;border:1px solid #1e293b;padding:8px;border-radius:6px;margin-top:4px;margin-bottom:9px;font-size:13px;}
-  label{font-size:11.5px;color:#38bdf8;font-weight:bold;}
-  .table-wrap{overflow-x:auto;}
-  table.aset-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;margin-bottom:16px;}
-  table.aset-tbl th, table.aset-tbl td{border:1px solid rgba(30,41,59,0.9);padding:7px;text-align:left;vertical-align:middle;}
-  table.aset-tbl th{background:rgba(15,23,42,0.85);color:#38bdf8;}
-  .badge{background:#0284c7;color:#fff;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:bold;}
-
-  /* DRAWER OBROLAN AI */
-  #panel-chat{position:fixed;right:16px;bottom:16px;width:360px;max-width:92vw;background:rgba(6,13,28,0.92);backdrop-filter:blur(10px);border:1px solid #38bdf8;border-radius:10px;padding:12px;z-index:9999;}
-</style>
-</head>
-<body>
-<div class="bg-foto"></div>
-<canvas id="bg-partikel"></canvas>
-
-<div class="wrap">
-  <!-- BILAH NAVIGASI ATAS IDENTIK PREDATOR HUD -->
-  <div class="top-bar">
+  .top{display:flex;justify-content:space-between;align-items:center;background:rgba(9,19,38,0.30);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.3);padding:12px 18px;border-radius:10px;margin-bottom:16px;}
+  .nav-btn{background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;}
+  .grid{display:grid;grid-template-columns:330px 1fr;gap:16px;}
+  .card{background:rgba(9,19,38,0.30);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:16px;}
+  input, select{width:100%;box-sizing:border-box;background:rgba(2,8,19,0.45);color:#f8fafc;border:1px solid #1e293b;padding:9px;border-radius:7px;margin-top:4px;margin-bottom:10px;font-size:13px;}
+  label{font-size:12px;color:#38bdf8;font-weight:bold;}
+  .btn{padding:9px 13px;border:none;border-radius:7px;font-weight:bold;cursor:pointer;font-size:12px;}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;margin-bottom:18px;}
+  th, td{border:1px solid #1e293b;padding:8px;text-align:left;vertical-align:middle;}
+  th{background:rgba(15,23,42,0.75);color:#38bdf8;}
+  .badge{background:#0284c7;color:#fff;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:bold;}
+</style></head><body>
+<div class="bg-foto"></div><canvas id="bg-partikel"></canvas><div class="wrap">
+  <div class="top">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="color:#ef4444;">●</span><span style="color:#f59e0b;">●</span><span style="color:#10b981;">●</span>
-      <b id="hud-filename" style="color:#38bdf8;font-size:13px;">fajum_spider_ai.py • FAJUM FULL-SCREEN PREDATOR HUD</b>
-      <button class="nav-btn" onclick="toggleChat()">💬 Masuk Obrolan AI</button>
-      <button id="btn-tab-hud" class="nav-btn active" onclick="pindahTab('hud')">🕷️ Layar Audit Utama</button>
-      <button id="btn-tab-aset" class="nav-btn" onclick="pindahTab('aset')">📷 Kamera Aset Keluar</button>
+      <b style="color:#38bdf8;font-size:15px;">📷 KAMERA ASET KELUAR & BUKTI PENGELUARAN (CLOUD 24 JAM)</b>
+      <a href="/" class="nav-btn">🕷️ Layar Audit Utama</a>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span id="status-sync" style="color:#10b981;font-size:11px;font-weight:bold;">● Cloud 24 Jam Aktif</span>
-      <button class="nav-btn" onclick="aturToken()">🔑 Token Cloud</button>
-    </div>
+    <span style="color:#10b981;font-size:12px;font-weight:bold;">● Auto-Sync Cloud Aktif (3.5 Detik)</span>
   </div>
-
-  <!-- ================= LAYAR 1: PREDATOR HUD ASLI ================= -->
-  <div id="layar-hud">
-    <div class="hud-toolbar">
-      <span id="nama-file-aktif" style="color:#94a3b8;font-size:12px;">fajum_spider_ai.py</span>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <input type="file" id="inp-file-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="bukaFileHud(this)"/>
-        <button class="btn" style="background:#f59e0b;color:#020617;" onclick="document.getElementById('inp-file-hud').click()">📂 Buka File</button>
-        <button class="btn" style="background:#ec4899;color:#fff;" onclick="pindaiDanPerbaiki()">⚡ Pindai & Perbaiki</button>
-        <button class="btn" style="background:#6366f1;color:#fff;" onclick="simpanHasilHud()">💾 Simpan</button>
-        <button id="btn-suara" class="btn" style="background:#0f172a;color:#10b981;border:1px solid #10b981;" onclick="toggleSuara()">🔊 Suara: ON</button>
-      </div>
-    </div>
-
-    <div class="hud-main">
-      <div class="hud-editor-box">
-        <textarea id="editor-hud" placeholder="Tempelkan kode atau klik 'Buka File' untuk mengaudit file Python, HTML, Excel (.xlsx/.xls), atau Word (.docx)..."></textarea>
-        <div id="preview-dokumen"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(56,189,248,0.2);font-size:11.5px;">
-          <span style="color:#38bdf8;">• ALIRAN KEPUTUSAN & KOLOM KESALAHAN OTOMATIS</span>
-          <span id="log-keputusan" style="color:#10b981;">Sistem AST Predator Neural siap memindai.</span>
-        </div>
-      </div>
-
-      <div>
-        <div class="node-card node-fast">
-          <div style="background:#10b981;color:#020617;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;">skor &lt; 0.40</div>
-          <div style="float:right;color:#10b981;font-size:20px;font-weight:bold;" id="cnt-fast">0</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">FAST-NODE</div>
-          <div style="font-size:12px;color:#10b981;font-weight:bold;">→ Fast Python</div>
-        </div>
-        <div class="node-card node-logic">
-          <div style="background:#f59e0b;color:#020617;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;">0.40 - 0.75</div>
-          <div style="float:right;color:#f59e0b;font-size:20px;font-weight:bold;" id="cnt-logic">0</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">LOGIC-NODE</div>
-          <div style="font-size:12px;color:#f59e0b;font-weight:bold;">→ Logika Menengah</div>
-        </div>
-        <div class="node-card node-heavy">
-          <div style="background:#ef4444;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;">skor &gt;= 0.75</div>
-          <div style="float:right;color:#ef4444;font-size:20px;font-weight:bold;" id="cnt-heavy">0</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">HEAVY-NODE</div>
-          <div style="font-size:12px;color:#ef4444;font-weight:bold;">→ Kritis / Error</div>
-        </div>
-        <div class="stat-box">
-          <div style="font-size:10.5px;color:#94a3b8;">• SUDAH DIROUTING <span style="float:right;" id="cnt-fungsi">0 fungsi</span></div>
-          <div style="font-size:22px;color:#ef4444;font-weight:bold;margin:4px 0;" id="cnt-total">0</div>
-          <div style="font-size:11px;color:#94a3b8;">fast <span style="float:right;" id="bar-fast">0</span></div>
-          <div style="font-size:11px;color:#94a3b8;">logic <span style="float:right;" id="bar-logic">0</span></div>
-          <div style="font-size:11px;color:#94a3b8;">heavy <span style="float:right;" id="bar-heavy">0</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="hud-bottom">
-      <div class="stat-box">
-        <div style="font-size:10px;color:#94a3b8;">• PETA KERUMITAN</div>
-        <div style="font-size:13px;color:#38bdf8;font-weight:bold;margin-top:4px;">AST Predator Neural</div>
-      </div>
-      <div class="stat-box">
-        <div style="font-size:10px;color:#94a3b8;">• TOKEN DIBACA <span style="float:right;" id="cnt-token">0</span></div>
-        <div style="color:#38bdf8;letter-spacing:3px;margin-top:4px;">••••••••••••••••</div>
-      </div>
-      <div class="stat-box">
-        <div style="font-size:10px;color:#94a3b8;">• CAKUPAN KODE</div>
-        <div style="font-size:15px;color:#38bdf8;font-weight:bold;margin-top:4px;" id="pct-cakupan">0%</div>
-      </div>
-      <div class="stat-box">
-        <div style="font-size:10px;color:#94a3b8;">• STATUS PREDATOR</div>
-        <div style="font-size:13px;color:#e2e8f0;font-weight:bold;margin-top:4px;" id="status-predator">Standby</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= LAYAR 2: KAMERA ASET KELUAR ================= -->
-  <div id="layar-aset" class="aset-grid hidden">
+  <div class="grid">
     <div class="card">
-      <h3 style="margin-top:0;color:#38bdf8;font-size:14px;">📸 KAMERA LANGSUNG & INPUT (iOS / ANDROID / LAPTOP)</h3>
-      <video id="vidKamera" autoplay playsinline style="width:100%;height:190px;background:#000;border-radius:8px;object-fit:cover;display:none;margin-bottom:8px;"></video>
-      <img id="prevFoto" style="width:100%;height:190px;object-fit:cover;border-radius:8px;display:none;margin-bottom:8px;border:1px solid #10b981;"/>
-      <div style="display:flex;gap:6px;margin-bottom:10px;">
-        <button class="btn" style="flex:1;background:#0284c7;color:#fff;" onclick="bukaKameraWeb()">📷 Buka Kamera</button>
-        <button class="btn" style="flex:1;background:#f59e0b;color:#020617;" onclick="jepretFotoWeb()">⚡ Ambil Foto</button>
-      </div>
+      <h3 style="margin-top:0;color:#38bdf8;font-size:14px;">INPUT MANUAL / CADANGAN LAPTOP</h3>
       <label>Jenis & Nama Barang / Objek</label>
-      <input id="nama" placeholder="Contoh: Laptop Asus / Kertas HVS A4 / Tensimeter..."/>
+      <input id="nama" placeholder="Contoh: Kertas HVS A4 / Mouse Laptop..."/>
       <label>Kategori Tabel</label>
       <select id="kat">
         <option value="habis_pakai">Barang Habis Pakai / Persediaan</option>
         <option value="aset_tetap">Barang Elektronik / Aset Tetap (BMD)</option>
-        <option value="aset_rusak">Barang Rusak (Aset Tetap, Elektronik & Alat Medis)</option>
+      <option value="aset_rusak">Barang Rusak (Aset Tetap, Elektronik & Alat Medis)</option>
       </select>
-      <label>Estimasi Ukuran (Tinggi × Lebar)</label>
-      <input id="ukuran" value="Tinggi ±20 cm × Lebar ±15 cm (Sedang)"/>
       <div style="display:flex;gap:8px;">
         <div style="flex:1;"><label>Jumlah</label><input id="jml" value="1"/></div>
         <div style="flex:1;"><label>Satuan</label><input id="sat" value="Unit"/></div>
       </div>
-      <label>Nama Pegawai / Pelapor</label>
+      <label>Nama Pegawai yang Mengambil</label>
       <input id="pengambil" placeholder="Ketik nama pegawai..."/>
-      <button class="btn" style="width:100%;background:#10b981;color:#020617;" onclick="kirimDataCloud()">✔ SIMPAN & UNGGAH KE CLOUD</button>
+      <button class="btn" style="width:100%;background:#10b981;color:#020617;" onclick="simpanDrafAset()">✔ SIMPAN KE DRAF PENGELUARAN</button>
     </div>
-
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="margin:0;color:#fbbf24;font-size:14px;">📦 BARANG HABIS PAKAI / PERSEDIAAN</h3>
         <div>
-          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('habis_pakai')">Word</button>
-          <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('habis_pakai')">Excel</button>
-          <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="cetakBukti('habis_pakai','docx')">Word</button>
+          <button class="btn" style="background:#10b981;color:#020617;" onclick="cetakBukti('habis_pakai','xlsx')">Excel</button>
+          <button class="btn" style="background:#ef4444;color:#fff;" onclick="cetakBukti('habis_pakai','pdf')">PDF</button>
         </div>
       </div>
-      <div class="table-wrap"><table class="aset-tbl"><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-habis"></tbody></table></div>
+      <table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-habis"></tbody></table>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
         <h3 style="margin:0;color:#38bdf8;font-size:14px;">💻 BARANG ELEKTRONIK / ASET TETAP (BMD)</h3>
         <div>
-          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('aset_tetap')">Word</button>
-          <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('aset_tetap')">Excel</button>
-          <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="cetakBukti('aset_tetap','docx')">Word</button>
+          <button class="btn" style="background:#10b981;color:#020617;" onclick="cetakBukti('aset_tetap','xlsx')">Excel</button>
+          <button class="btn" style="background:#ef4444;color:#fff;" onclick="cetakBukti('aset_tetap','pdf')">PDF</button>
         </div>
       </div>
-      <div class="table-wrap"><table class="aset-tbl"><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-tetap"></tbody></table></div>
+      <table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-tetap"></tbody></table>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
         <h3 style="margin:0;color:#f87171;font-size:14px;">⚠️ BARANG RUSAK (ASET TETAP, ELEKTRONIK & ALAT MEDIS)</h3>
         <div>
-          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhWord('aset_rusak')">Word</button>
-          <button class="btn" style="background:#10b981;color:#020617;" onclick="unduhExcel('aset_rusak')">Excel</button>
-          <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.print()">PDF</button>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="cetakBukti('aset_rusak','docx')">Word</button>
+          <button class="btn" style="background:#10b981;color:#020617;" onclick="cetakBukti('aset_rusak','xlsx')">Excel</button>
+          <button class="btn" style="background:#ef4444;color:#fff;" onclick="cetakBukti('aset_rusak','pdf')">PDF</button>
         </div>
       </div>
-      <div class="table-wrap"><table class="aset-tbl"><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pelapor</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-rusak"></tbody></table></div>
+      <table><thead><tr><th>No</th><th>Tanggal, Jam & Tahun</th><th>Jenis & Nama Objek</th><th>Ukuran (Tinggi × Lebar)</th><th>Jml</th><th>Pelapor / Pegawai</th><th>Foto Dokumentasi</th><th>Aksi</th></tr></thead><tbody id="tb-rusak"></tbody></table>
     </div>
   </div>
 </div>
 
-<!-- DRAWER OBROLAN AI -->
-<div id="panel-chat" class="hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <b style="color:#38bdf8;font-size:13px;">🤖 OBROLAN ASISTEN AUDIT & ASET</b>
-    <button onclick="toggleChat()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;">✖</button>
-  </div>
-  <div id="chat-log" style="height:220px;overflow-y:auto;background:rgba(2,8,19,0.8);border:1px solid #1e293b;border-radius:6px;padding:8px;font-size:12px;margin-bottom:8px;">
-    <div style="color:#94a3b8;">Halo! Saya siap membantu audit kode, pemeriksaan dokumen Excel/Word, dan rekap aset Puskesmas Kajang.</div>
-  </div>
-  <div style="display:flex;gap:6px;">
-    <input id="chat-inp" placeholder="Tulis pertanyaan..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')kirimChat()"/>
-    <button class="btn" style="background:#10b981;color:#020617;" onclick="kirimChat()">Kirim</button>
+<div id="modal-edit" style="display:none;position:fixed;inset:0;background:rgba(2,8,19,0.85);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:18px;width:430px;max-width:92%;">
+    <h3 style="margin:0 0 12px 0;color:#38bdf8;font-size:15px;">✏️ EDIT DRAF PENGELUARAN BARANG</h3>
+    <input type="hidden" id="ed-id"/><input type="hidden" id="ed-kat-lama"/>
+    <label>Jenis & Nama Objek</label><input id="ed-nama"/>
+    <label>Ukuran (Tinggi × Lebar) & Besaran</label><input id="ed-ukuran"/>
+    <div style="display:flex;gap:8px;">
+      <div style="flex:1;"><label>Jumlah</label><input id="ed-jml"/></div>
+      <div style="flex:1;"><label>Satuan</label><input id="ed-sat"/></div>
+    </div>
+    <label>Nama Pegawai Pengambil</label><input id="ed-peg"/>
+    <label>Kategori Tabel</label>
+    <select id="ed-kat-baru">
+      <option value="habis_pakai">Barang Habis Pakai / Persediaan</option>
+      <option value="aset_tetap">Barang Elektronik / Aset Tetap (BMD)</option>
+    </select>
+    <div style="text-align:right;margin-top:8px;">
+      <button class="btn" style="background:#475569;color:#fff;margin-right:6px;" onclick="document.getElementById('modal-edit').style.display='none'">Batal</button>
+      <button class="btn" style="background:#10b981;color:#020617;" onclick="simpanEdit()">Simpan Perubahan</button>
+    </div>
   </div>
 </div>
 
 <script>
-const REPO = "Puskesmas-debug/kamera-aset-kajang";
-const API_BASE = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=") + REPO + "/contents/";
-let dbCloud = {habis_pakai: new Array(), aset_tetap: new Array(), aset_rusak: new Array()};
-let shaDb = null, fotoBase64 = "", streamObj = null, suaraOn = true, namaFileSekarang = "fajum_spider_ai.py";
-
-function pindahTab(tab){
-  document.getElementById("layar-hud").classList.toggle("hidden", tab !== "hud");
-  document.getElementById("layar-aset").classList.toggle("hidden", tab !== "aset");
-  document.getElementById("btn-tab-hud").classList.toggle("active", tab === "hud");
-  document.getElementById("btn-tab-aset").classList.toggle("active", tab === "aset");
-}
-function toggleChat(){ document.getElementById("panel-chat").classList.toggle("hidden"); }
-function toggleSuara(){ suaraOn = !suaraOn; document.getElementById("btn-suara").textContent = suaraOn ? "🔊 Suara: ON" : "🔇 Suara: OFF"; }
-function bicara(teks){ if(suaraOn && "speechSynthesis" in window){ const u = new SpeechSynthesisUtterance(teks); u.lang = "id-ID"; speechSynthesis.speak(u); } }
-
-function bukaFileHud(inp){
-  const f = inp.files[0]; if(!f) return;
-  namaFileSekarang = f.name;
-  document.getElementById("nama-file-aktif").textContent = f.name;
-  document.getElementById("hud-filename").textContent = f.name + " • FAJUM FULL-SCREEN PREDATOR HUD";
-  const ext = f.name.split(".").pop().toLowerCase();
-  const ed = document.getElementById("editor-hud");
-  const prev = document.getElementById("preview-dokumen");
-
-  if(["xlsx","xls","csv"].includes(ext)){
-    const r = new FileReader();
-    r.onload = e => {
-      try {
-        const wb = XLSX.read(e.target.result, {type:"array"});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const htmlTbl = XLSX.utils.sheet_to_html(ws);
-        ed.style.display = "none";
-        prev.style.display = "block";
-        prev.innerHTML = "<h4 style='margin-top:0;'>📊 PRATINJAU AUDIT EXCEL: " + f.name + "</h4>" + htmlTbl;
-        const rows = XLSX.utils.sheet_to_json(ws);
-        document.getElementById("cnt-token").textContent = rows.length;
-        document.getElementById("pct-cakupan").textContent = "100%";
-        document.getElementById("status-predator").textContent = "Dokumen Excel Diaudit";
-        document.getElementById("log-keputusan").textContent = "✔ " + rows.length + " baris data Excel berhasil dibaca & ditampilkan rapi.";
-        bicara("Dokumen Excel " + f.name + " berhasil dibuka. Ditemukan " + rows.length + " baris data.");
-      } catch(err){
-        const rTxt = new FileReader();
-        rTxt.onload = ev => { ed.style.display = "none"; prev.style.display = "block"; prev.innerHTML = ev.target.result; };
-        rTxt.readAsText(f);
-      }
-    };
-    r.readAsArrayBuffer(f);
-  } else if(ext === "docx"){
-    const r = new FileReader();
-    r.onload = e => {
-      mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
-        ed.style.display = "none";
-        prev.style.display = "block";
-        prev.innerHTML = "<h4 style='margin-top:0;'>📄 PRATINJAU AUDIT WORD: " + f.name + "</h4>" + res.value;
-        document.getElementById("pct-cakupan").textContent = "100%";
-        document.getElementById("status-predator").textContent = "Dokumen Word Diaudit";
-        document.getElementById("log-keputusan").textContent = "✔ Dokumen Word berhasil diekstrak bersih tanpa tag HTML mentah.";
-        bicara("Dokumen Word " + f.name + " berhasil dibuka.");
-      });
-    };
-    r.readAsArrayBuffer(f);
-  } else {
-    const r = new FileReader();
-    r.onload = e => {
-      prev.style.display = "none";
-      ed.style.display = "block";
-      let isi = e.target.result;
-      if(isi.trim().startsWith("<html") && isi.includes("<table")){
-        ed.style.display = "none";
-        prev.style.display = "block";
-        prev.innerHTML = isi;
-        document.getElementById("log-keputusan").textContent = "✔ Laporan tabel terdeteksi dan ditampilkan sebagai pratinjau dokumen rapi.";
-      } else {
-        ed.value = isi;
-        document.getElementById("log-keputusan").textContent = "✔ File '" + f.name + "' dimuat (" + isi.length + " karakter).";
-      }
-      document.getElementById("pct-cakupan").textContent = "100%";
-      document.getElementById("status-predator").textContent = "Siap Dipindai";
-    };
-    r.readAsText(f);
-  }
-}
-
-function pindaiDanPerbaiki(){
-  const ed = document.getElementById("editor-hud");
-  const prev = document.getElementById("preview-dokumen");
-  if(prev.style.display === "block"){
-    const kosong = (prev.innerText.match(/\.{4,}/g) || new Array()).length;
-    document.getElementById("cnt-fast").textContent = 1;
-    document.getElementById("cnt-logic").textContent = kosong > 0 ? 1 : 0;
-    document.getElementById("cnt-total").textContent = 1;
-    document.getElementById("log-keputusan").textContent = kosong > 0 ? "⚠ Audit Dokumen: Ditemukan " + kosong + " kolom titik-titik/NIP yang belum terisi lengkap." : "✔ Audit Dokumen Selesai: Seluruh kolom tabel terisi lengkap.";
-    bicara(document.getElementById("log-keputusan").textContent);
-    return;
-  }
-  let txt = ed.value;
-  if(!txt.trim()) return alert("Buka file atau tempelkan kode terlebih dahulu!");
-  const lines = txt.split("\n");
-  let fast = 0, logic = 0, heavy = 0, funcs = 0;
-  lines.forEach(ln => {
-    if(ln.includes("def ") || ln.includes("function ")) funcs++;
-    if(ln.includes("except:") || ln.includes("eval(")) heavy++;
-    else if(ln.includes("if ") || ln.includes("for ")) logic++;
-    else if(ln.trim()) fast++;
-  });
-  ed.value = txt.replace(/\t/g, "    ");
-  document.getElementById("cnt-fast").textContent = fast;
-  document.getElementById("cnt-logic").textContent = logic;
-  document.getElementById("cnt-heavy").textContent = heavy;
-  document.getElementById("cnt-fungsi").textContent = funcs + " fungsi";
-  document.getElementById("cnt-total").textContent = fast + logic + heavy;
-  document.getElementById("bar-fast").textContent = fast;
-  document.getElementById("bar-logic").textContent = logic;
-  document.getElementById("bar-heavy").textContent = heavy;
-  document.getElementById("cnt-token").textContent = txt.split(/\s+/).length;
-  document.getElementById("status-predator").textContent = "Audit Selesai";
-  document.getElementById("log-keputusan").textContent = "✔ Pemindaian AST selesai: " + lines.length + " baris (" + funcs + " fungsi) dianalisis.";
-  bicara("Pemindaian selesai. " + funcs + " fungsi dianalisis.");
-}
-
-function simpanHasilHud(){
-  const txt = document.getElementById("editor-hud").value;
-  if(!txt.trim()) return alert("Tidak ada kode di editor untuk disimpan.");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
-  a.download = "fixed_" + namaFileSekarang;
-  a.click();
-}
-
-function kirimChat(){
-  const inp = document.getElementById("chat-inp");
-  const log = document.getElementById("chat-log");
-  const q = inp.value.trim(); if(!q) return;
-  inp.value = "";
-  log.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
-  const jHp = (dbCloud.habis_pakai || new Array()).length, jAt = (dbCloud.aset_tetap || new Array()).length, jRs = (dbCloud.aset_rusak || new Array()).length;
-  let ans = "Status Sistem Terpadu Puskesmas Kajang: " + jHp + " Barang Habis Pakai, " + jAt + " Aset Tetap, dan " + jRs + " Barang Rusak tercatat di Cloud GitHub.";
-  log.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> ' + ans + '</div>';
-  log.scrollTop = log.scrollHeight;
-  bicara(ans);
-}
-
-function getToken(){ return (localStorage.getItem("gh_token_kajang") || "").trim(); }
-async function aturToken(){
-  const t = prompt("Tempelkan Token GitHub (ghp_...) Anda:", getToken());
-  if(t === null) return;
-  localStorage.setItem("gh_token_kajang", t.trim());
-  muatSemuaData();
-}
-
-async function bukaKameraWeb(){
-  try {
-    streamObj = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-    const v = document.getElementById("vidKamera");
-    v.srcObject = streamObj; v.style.display = "block";
-    document.getElementById("prevFoto").style.display = "none";
-  } catch(e){ alert("Izin kamera ditolak: " + e.message); }
-}
-
-function jepretFotoWeb(){
-  const v = document.getElementById("vidKamera");
-  if(!v.srcObject) return alert("Klik Buka Kamera dulu!");
-  const c = document.createElement("canvas");
-  c.width = 640; c.height = Math.round(v.videoHeight * (640 / (v.videoWidth || 640)));
-  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-  fotoBase64 = c.toDataURL("image/jpeg", 0.7);
-  const img = document.getElementById("prevFoto");
-  img.src = fotoBase64; img.style.display = "block";
-  v.style.display = "none";
-  if(streamObj) streamObj.getTracks().forEach(t => t.stop());
-}
-
-async function muatSemuaData(){
-  const tok = getToken();
-  const headers = tok ? {"Authorization":"Bearer " + tok, "Accept":"application/vnd.github.v3+json"} : {"Accept":"application/vnd.github.v3+json"};
-  try {
-    const r = await fetch(API_BASE + "backup_data/draf_pengeluaran.json?t=" + Date.now(), {headers});
-    if(r.ok){
-      const meta = await r.json();
-      shaDb = meta.sha;
-      const bin = atob(meta.content.replace(/\s/g, ""));
-      const u8 = new Uint8Array(bin.length);
-      for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
-      dbCloud = JSON.parse(new TextDecoder("utf-8").decode(u8));
-    } else {
-      const rs = await fetch("backup_data/draf_pengeluaran.json?t=" + Date.now());
-      if(rs.ok) dbCloud = await rs.json();
-    }
-    dbCloud.habis_pakai = dbCloud.habis_pakai || new Array();
-    dbCloud.aset_tetap = dbCloud.aset_tetap || new Array();
-    dbCloud.aset_rusak = dbCloud.aset_rusak || new Array();
-
-    if(tok){
-      const rAntre = await fetch(API_BASE + "data_masuk?t=" + Date.now(), {headers});
-      if(rAntre.ok){
-        const list = await rAntre.json();
-        if(Array.isArray(list) && list.length > 0){
-          for(const it of list){
-            if(!it.name.endsWith(".json")) continue;
-            const rm = await fetch(it.url, {headers});
-            const mIt = await rm.json();
-            const b2 = atob(mIt.content.replace(/\s/g, ""));
-            const u2 = new Uint8Array(b2.length);
-            for(let j=0;j<b2.length;j++) u2[j] = b2.charCodeAt(j);
-            const raw = JSON.parse(new TextDecoder("utf-8").decode(u2));
-            const kat = ["habis_pakai","aset_tetap","aset_rusak"].includes(raw.kategori) ? raw.kategori : "habis_pakai";
-            dbCloud[kat].push({
-              id: String(Date.now()),
-              tanggal: new Date().toLocaleString("id-ID"),
-              nama: raw.nama || "Objek Kamera",
-              ukuran: "Tinggi ±20 cm × Lebar ±15 cm (Sedang)",
-              jumlah: raw.jumlah || "1",
-              satuan: raw.satuan || "Unit",
-              pengambil: raw.pengambil || "-",
-              foto_b64: raw.foto || ""
-            });
-            await fetch(it.url, {method:"DELETE", headers:{...headers,"Content-Type":"application/json"}, body:JSON.stringify({message:"Sync Cloud", sha:it.sha})});
-          }
-          await simpanDatabaseCloud();
-        }
-      }
-    }
-  } catch(e){}
-  renderSemuaTabel();
-}
-
-async function simpanDatabaseCloud(){
-  const tok = getToken();
-  if(!tok) return alert("Klik 'Token Cloud' di pojok kanan atas untuk menempelkan Token GitHub Anda!");
-  const u8 = new TextEncoder().encode(JSON.stringify(dbCloud, null, 2));
-  let bin = "";
-  for(let i=0;i<u8.length;i++) bin += String.fromCharCode(u8[i]);
-  const body = {message:"Update database aset", content:btoa(bin)};
-  if(shaDb) body.sha = shaDb;
-  const r = await fetch(API_BASE + "backup_data/draf_pengeluaran.json", {
-    method:"PUT",
-    headers:{"Authorization":"Bearer " + tok, "Accept":"application/vnd.github.v3+json", "Content-Type":"application/json"},
-    body:JSON.stringify(body)
-  });
-  if(r.ok){ const res = await r.json(); shaDb = res.content.sha; }
-}
-
-async function kirimDataCloud(){
-  const nama = document.getElementById("nama").value.trim();
-  const pengambil = document.getElementById("pengambil").value.trim();
-  if(!nama || !pengambil) return alert("Nama barang dan nama pegawai wajib diisi!");
-  const kat = document.getElementById("kat").value;
-  dbCloud[kat].push({
-    id: String(Date.now()),
-    tanggal: new Date().toLocaleString("id-ID"),
-    nama: nama,
-    ukuran: document.getElementById("ukuran").value.trim() || "-",
-    jumlah: document.getElementById("jml").value.trim() || "1",
-    satuan: document.getElementById("sat").value.trim() || "Unit",
-    pengambil: pengambil,
-    foto_b64: fotoBase64
-  });
-  await simpanDatabaseCloud();
-  document.getElementById("nama").value = "";
-  document.getElementById("pengambil").value = "";
-  document.getElementById("prevFoto").style.display = "none";
-  fotoBase64 = "";
-  renderSemuaTabel();
-  alert("Data tersimpan di Cloud GitHub!");
-}
-
-function renderTabel(idTb, kat, arr){
-  const tb = document.getElementById(idTb);
+let cacheDraf = {habis_pakai:[], aset_tetap:[], aset_rusak:[]};
+function renderTabel(idBody, kat, arr){
+  cacheDraf[kat] = arr || [];
+  const tb = document.getElementById(idBody);
   if(!arr || arr.length === 0){
     tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#94a3b8;">Belum ada data tercatat.</td></tr>';
     return;
   }
   tb.innerHTML = arr.map((it, i) => {
-    let srcImg = it.foto_b64 || "";
-    if(!srcImg && it.foto) srcImg = "backup_data/Foto/" + it.foto.replace(/^.*[\\/]/, "");
-    const imgHtml = srcImg ? '<a href="' + srcImg + '" target="_blank"><img src="' + srcImg + '" style="width:54px;height:54px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;"/></a>' : '-';
+    const imgHtml = it.foto
+      ? `<a href="/api/aset_foto?p=${encodeURIComponent(it.foto)}" target="_blank"><img src="/api/aset_foto?p=${encodeURIComponent(it.foto)}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #38bdf8;" title="Klik untuk perbesar foto"/></a>`
+      : 'Tanpa Foto';
+    const ukr = it.ukuran || 'Tinggi ±20 cm × Lebar ±15 cm (Sedang)';
     return '<tr>' +
       '<td>' + (i+1) + '</td>' +
-      '<td style="color:#fbbf24;font-size:11px;">' + (it.tanggal || '-') + '</td>' +
+      '<td style="color:#fbbf24;font-size:11px;white-space:nowrap;">' + (it.tanggal || '-') + '</td>' +
       '<td><b>' + it.nama + '</b></td>' +
-      '<td style="color:#38bdf8;font-size:11px;">' + (it.ukuran || '-') + '</td>' +
+      '<td style="color:#38bdf8;font-size:11px;">' + ukr + '</td>' +
       '<td>' + it.jumlah + ' ' + it.satuan + '</td>' +
       '<td><span class="badge">' + it.pengambil + '</span></td>' +
       '<td>' + imgHtml + '</td>' +
-      '<td style="white-space:nowrap;">' +
-        '<button class="btn" style="background:#0284c7;color:#fff;padding:4px 8px;font-size:11px;margin-right:4px;" onclick="editItem(\'' + kat + '\',' + i + ')">Edit</button>' +
-        '<button class="btn" style="background:#ef4444;color:#fff;padding:4px 8px;font-size:11px;" onclick="hapusItem(\'' + kat + '\',' + i + ')">Hapus</button>' +
-      '</td></tr>';
-  }).join("");
+      '<td style="white-space:nowrap;"><button class="btn" style="background:#0284c7;color:#fff;padding:4px 8px;font-size:11px;margin-right:4px;" data-kat="' + kat + '" data-id="' + it.id + '" onclick="bukaEdit(this.dataset.kat,this.dataset.id)">Edit</button><button class="btn" style="background:#ef4444;color:#fff;padding:4px 8px;font-size:11px;" data-kat="' + kat + '" data-id="' + it.id + '" onclick="hapusItem(this.dataset.kat,this.dataset.id)">Hapus</button></td></tr>';
+  }).join('');
 }
 
-function renderSemuaTabel(){
-  renderTabel("tb-habis", "habis_pakai", dbCloud.habis_pakai);
-  renderTabel("tb-tetap", "aset_tetap", dbCloud.aset_tetap);
-  renderTabel("tb-rusak", "aset_rusak", dbCloud.aset_rusak);
+function renderDraf(d){
+  if(!d) return;
+  renderTabel('tb-habis', 'habis_pakai', d.habis_pakai || []);
+  renderTabel('tb-tetap', 'aset_tetap', d.aset_tetap || []);
+  renderTabel('tb-rusak', 'aset_rusak', d.aset_rusak || []);
 }
 
-async function editItem(kat, idx){
-  const it = dbCloud[kat][idx];
-  const n = prompt("Edit Nama Barang:", it.nama); if(n === null) return;
-  const u = prompt("Edit Ukuran:", it.ukuran || ""); if(u === null) return;
-  const j = prompt("Edit Jumlah:", it.jumlah); if(j === null) return;
-  const p = prompt("Edit Nama Pegawai:", it.pengambil); if(p === null) return;
-  it.nama = n; it.ukuran = u; it.jumlah = j; it.pengambil = p;
-  await simpanDatabaseCloud(); renderSemuaTabel();
+async function muatDrafAset(){
+  try {
+    if(document.getElementById('modal-edit').style.display === 'flex') return;
+    const r = await fetch('/api/aset_draf');
+    const d = await r.json();
+    renderDraf(d);
+  } catch(e){}
 }
 
-async function hapusItem(kat, idx){
-  if(!confirm("Hapus data ini?")) return;
-  dbCloud[kat].splice(idx, 1);
-  await simpanDatabaseCloud(); renderSemuaTabel();
+function bukaEdit(kat, id){
+  const it = (cacheDraf[kat] || []).find(x => x.id === id);
+  if(!it) return;
+  document.getElementById('ed-id').value = id;
+  document.getElementById('ed-kat-lama').value = kat;
+  document.getElementById('ed-kat-baru').value = kat;
+  document.getElementById('ed-nama').value = it.nama || '';
+  document.getElementById('ed-ukuran').value = it.ukuran || '';
+  document.getElementById('ed-jml').value = it.jumlah || '1';
+  document.getElementById('ed-sat').value = it.satuan || 'Unit';
+  document.getElementById('ed-peg').value = it.pengambil || '';
+  document.getElementById('modal-edit').style.display = 'flex';
 }
 
-function unduhExcel(kat){
-  const arr = dbCloud[kat] || new Array();
-  let csv = "No,Tanggal & Jam,Jenis & Nama Objek,Ukuran,Jumlah,Satuan,Pegawai\n";
-  arr.forEach((it, i) => { csv += (i+1) + ',"' + it.tanggal + '","' + it.nama + '","' + it.ukuran + '",' + it.jumlah + ',"' + it.satuan + '","' + it.pengambil + '"\n'; });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8;"})); a.download = "Bukti_" + kat + ".csv"; a.click();
+async function simpanEdit(){
+  const payload = {
+    id: document.getElementById('ed-id').value,
+    kat_lama: document.getElementById('ed-kat-lama').value,
+    kat_baru: document.getElementById('ed-kat-baru').value,
+    nama: document.getElementById('ed-nama').value,
+    ukuran: document.getElementById('ed-ukuran').value,
+    jumlah: document.getElementById('ed-jml').value,
+    satuan: document.getElementById('ed-sat').value,
+    pengambil: document.getElementById('ed-peg').value
+  };
+  const r = await fetch('/api/aset_edit', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  const d = await r.json();
+  document.getElementById('modal-edit').style.display = 'none';
+  if(d.ok) renderDraf(d.draf);
 }
 
-function unduhWord(kat){
-  const arr = dbCloud[kat] || new Array();
-  let h = '<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PEMERINTAH KABUPATEN BULUKUMBA - DINAS KESEHATAN<br>BLUD UPT PUSKESMAS KAJANG<br>BUKTI PENGELUARAN (' + kat.toUpperCase() + ')</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>No</th><th>Tanggal & Jam</th><th>Jenis & Nama Objek</th><th>Ukuran</th><th>Jumlah</th><th>Pegawai</th></tr>';
-  arr.forEach((it, i) => { h += '<tr><td>' + (i+1) + '</td><td>' + it.tanggal + '</td><td>' + it.nama + '</td><td>' + it.ukuran + '</td><td>' + it.jumlah + ' ' + it.satuan + '</td><td>' + it.pengambil + '</td></tr>'; });
-  h += '</table></body></html>';
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([h], {type:"application/msword"})); a.download = "Bukti_" + kat + ".doc"; a.click();
+async function simpanDrafAset(){
+  const payload = {
+    kategori: document.getElementById('kat').value,
+    nama: document.getElementById('nama').value,
+    jumlah: document.getElementById('jml').value,
+    satuan: document.getElementById('sat').value,
+    pengambil: document.getElementById('pengambil').value,
+    pilihan_manual: true
+  };
+  const r = await fetch('/api/aset_tambah', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  const d = await r.json();
+  alert(d.pesan);
+  if(d.ok){
+    document.getElementById('nama').value = '';
+    document.getElementById('pengambil').value = '';
+    renderDraf(d.draf);
+  }
 }
 
+async function hapusItem(kat, id){
+  if(!confirm('Hapus item ini dari draf?')) return;
+  const r = await fetch('/api/aset_hapus', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kategori:kat, id:id})});
+  const d = await r.json();
+  if(d.ok) renderDraf(d.draf);
+}
+
+async function cetakBukti(kat, fmt){
+  const r = await fetch('/api/aset_cetak', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kategori:kat, format:fmt})});
+  const d = await r.json();
+  alert(d.pesan);
+}
+
+muatDrafAset();
+setInterval(muatDrafAset, 3500);
+</script><script>
 (function(){
-  const c = document.getElementById("bg-partikel"), ctx = c.getContext("2d");
+  const c = document.getElementById('bg-partikel');
+  if(!c) return;
+  const ctx = c.getContext('2d');
   let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
-  window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
-  const pts = Array.from({length: 55}, () => ({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6}));
+  window.addEventListener('resize', () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
+  const pts = Array.from({length: 55}, () => ({x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-0.5)*0.7, vy: (Math.random()-0.5)*0.7}));
   function draw(){
     ctx.clearRect(0,0,w,h);
     for(let i=0;i<pts.length;i++){
       let p = pts[i]; p.x += p.vx; p.y += p.vy;
       if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>h) p.vy*=-1;
-      ctx.fillStyle="rgba(56,189,248,0.65)"; ctx.beginPath(); ctx.arc(p.x,p.y,1.8,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(56,189,248,0.65)'; ctx.beginPath(); ctx.arc(p.x,p.y,1.8,0,Math.PI*2); ctx.fill();
       for(let j=i+1;j<pts.length;j++){
         let q = pts[j], d = Math.hypot(p.x-q.x, p.y-q.y);
-        if(d<130){ ctx.strokeStyle="rgba(56,189,248," + (0.2*(1-d/130)) + ")"; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
+        if(d < 130){ ctx.strokeStyle = `rgba(56,189,248,${0.22*(1-d/130)})`; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
       }
     }
     requestAnimationFrame(draw);
   }
   draw();
 })();
-
-muatSemuaData();
-setInterval(muatSemuaData, 5000);
 </script>
-</body>
-</html>
+<div id="overlay-aset-cloud" style="display:none;position:fixed;inset:0;z-index:99999;background:#020813;overflow-y:auto;">
+  <iframe id="frame-aset-cloud" style="width:100%;height:100%;border:none;"></iframe>
+</div>
+<script>
+const _htmlAsetB64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImlkIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xIj4KPHRpdGxlPkZBSlVNIEZVTEwtU0NSRUVOIFBSRURBVE9SIEhVRCAmIEFTRVQgS0FKQU5HPC90aXRsZT4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vanNkZWxpdnIubmV0Ij48L3NjcmlwdD4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vanNkZWxpdnIubmV0Ij48L3NjcmlwdD4KPHN0eWxlPgogIGh0bWx7YmFja2dyb3VuZDojMDIwODEzO30KICBib2R5e21hcmdpbjowO2NvbG9yOiNlMmU4ZjA7Zm9udC1mYW1pbHk6J1NlZ29lIFVJJyxDb25zb2xhcyxzYW5zLXNlcmlmO2JhY2tncm91bmQ6dHJhbnNwYXJlbnQ7b3ZlcmZsb3cteDpoaWRkZW47fQogIC5iZy1mb3Rve3Bvc2l0aW9uOmZpeGVkO2luc2V0OjA7YmFja2dyb3VuZDp1cmwoJ2JhY2t1cF9kYXRhL0ZvdG8vYmdfaHVkLmpwZycpIGNlbnRlci9jb3ZlciBuby1yZXBlYXQ7b3BhY2l0eTowLjQ1O3otaW5kZXg6LTI7YW5pbWF0aW9uOmdlc2VyQmcgMjhzIGVhc2UtaW4tb3V0IGluZmluaXRlIGFsdGVybmF0ZTt9CiAgQGtleWZyYW1lcyBnZXNlckJnezAle3RyYW5zZm9ybTpzY2FsZSgxLjApIHRyYW5zbGF0ZSgwLDApO30xMDAle3RyYW5zZm9ybTpzY2FsZSgxLjEpIHRyYW5zbGF0ZSgtMThweCwtMTJweCk7fX0KICAjYmctcGFydGlrZWx7cG9zaXRpb246Zml4ZWQ7aW5zZXQ6MDt6LWluZGV4Oi0xO3BvaW50ZXItZXZlbnRzOm5vbmU7fQogIC53cmFwe21heC13aWR0aDoxNDgwcHg7bWFyZ2luOjAgYXV0bztwYWRkaW5nOjEycHg7fQogIC50b3AtYmFye2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2VlbjthbGlnbi1pdGVtczpjZW50ZXI7ZmxleC13cmFwOndyYXA7Z2FwOjhweDtiYWNrZ3JvdW5kOnJnYmEoNiwxMywyOCwwLjY1KTtiYWNrZHJvcC1maWx0ZXI6Ymx1cig4cHgpO2JvcmRlcjoxcHggc29saWQgcmdiYSg1NiwxODksMjQ4LDAuMzUpO3BhZGRpbmc6MTBweCAxNnB4O2JvcmRlci1yYWRpdXM6OHB4O21hcmdpbi1ib3R0b206MTBweDt9CiAgLm5hdi1idG57YmFja2dyb3VuZDpyZ2JhKDE1LDIzLDQyLDAuODUpO2NvbG9yOiMzOGJkZjg7Ym9yZGVyOjFweCBzb2xpZCAjMzhiZGY4O3BhZGRpbmc6NnB4IDEycHg7Ym9yZGVyLXJhZGl1czo2cHg7Zm9udC1zaXplOjEycHg7Zm9udC13ZWlnaHQ6Ym9sZDtjdXJzb3I6cG9pbnRlcjt9CiAgLm5hdi1idG4uYWN0aXZle2JhY2tncm91bmQ6IzAyODRjNztjb2xvcjojZmZmO30KICAuYnRue3BhZGRpbmc6N3B4IDEycHg7Ym9yZGVyOm5vbmU7Ym9yZGVyLXJhZGl1czo2cHg7Zm9udC13ZWlnaHQ6Ym9sZDtjdXJzb3I6cG9pbnRlcjtmb250LXNpemU6MTJweDt9CiAgLmNhcmR7YmFja2dyb3VuZDpyZ2JhKDYsMTMsMjgsMC41Mik7YmFja2Ryb3AtZmlsdGVyOmJsdXIoOHB4KTtib3JkZXI6MXB4IHNvbGlkIHJnYmEoNTYsMTg5LDI0OCwwLjI4KTtib3JkZXItcmFkaXVzOjhweDtwYWRkaW5nOjEycHg7fQogIC5oaWRkZW57ZGlzcGxheTpub25lICFpbXBvcnRhbnQ7fQoKICAvKiBMQVlPVVQgUFJFREFUT1IgSFVEIEFTTEkgKi8KICAuaHVkLXRvb2xiYXJ7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDtnYXA6OHB4O2JhY2tncm91bmQ6cmdiYSg5LDE5LDM4LDAuNTUpO2JvcmRlcjoxcHggc29saWQgcmdiYSg1NiwxODksMjQ4LDAuMjUpO3BhZGRpbmc6OHB4IDE0cHg7Ym9yZGVyLXJhZGl1czo4cHg7bWFyZ2luLWJvdHRvbToxMHB4O30KICAuaHVkLW1haW57ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczoxZnIgMjIwcHg7Z2FwOjEycHg7fQogIEBtZWRpYShtYXgtd2lkdGg6OTUwcHgpey5odWQtbWFpbntncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyO319CiAgLmh1ZC1lZGl0b3ItYm94e2JhY2tncm91bmQ6cmdiYSgyLDgsMTksMC41NSk7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDU2LDE4OSwyNDgsMC4yNSk7Ym9yZGVyLXJhZGl1czo4cHg7cGFkZGluZzoxMnB4O21pbi1oZWlnaHQ6MzYwcHg7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjt9CiAgI2VkaXRvci1odWR7d2lkdGg6MTAwJTtmbGV4OjE7bWluLWhlaWdodDoyODBweDtiYWNrZ3JvdW5kOnRyYW5zcGFyZW50O2NvbG9yOiNlMmU4ZjA7Ym9yZGVyOm5vbmU7b3V0bGluZTpub25lO2ZvbnQtZmFtaWx5OkNvbnNvbGFzLG1vbm9zcGFjZTtmb250LXNpemU6MTIuNXB4O3Jlc2l6ZTp2ZXJ0aWNhbDt9CiAgI3ByZXZpZXctZG9rdW1lbnt3aWR0aDoxMDAlO21heC1oZWlnaHQ6MzQwcHg7b3ZlcmZsb3c6YXV0bztiYWNrZ3JvdW5kOnJnYmEoMjU1LDI1NSwyNTUsMC45NSk7Y29sb3I6IzBmMTcyYTtib3JkZXItcmFkaXVzOjZweDtwYWRkaW5nOjEycHg7ZGlzcGxheTpub25lO2ZvbnQtZmFtaWx5OkFyaWFsLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEycHg7fQogIC5ub2RlLWNhcmR7YmFja2dyb3VuZDpyZ2JhKDYsMTMsMjgsMC42NSk7Ym9yZGVyLXJhZGl1czo4cHg7cGFkZGluZzoxMHB4O21hcmdpbi1ib3R0b206MTBweDt9CiAgLm5vZGUtZmFzdHtib3JkZXI6MXB4IHNvbGlkICMxMGI5ODE7fQogIC5ub2RlLWxvZ2lje2JvcmRlcjoxcHggc29saWQgI2Y1OWUwYjt9CiAgLm5vZGUtaGVhdnl7Ym9yZGVyOjFweCBzb2xpZCAjZWY0NDQ0O30KICAuaHVkLWJvdHRvbXtkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdCg0LDFmcik7Z2FwOjEwcHg7bWFyZ2luLXRvcDoxMHB4O30KICBAbWVkaWEobWF4LXdpZHRoOjg1MHB4KXsuaHVkLWJvdHRvbXtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyIDFmcjt9fQogIC5zdGF0LWJveHtiYWNrZ3JvdW5kOnJnYmEoNiwxMywyOCwwLjYyKTtib3JkZXI6MXB4IHNvbGlkIHJnYmEoNTYsMTg5LDI0OCwwLjI1KTtib3JkZXItcmFkaXVzOjhweDtwYWRkaW5nOjEwcHg7fQoKICAvKiBMQVlPVVQgQVNFVCBLRUxVQVIgKi8KICAuYXNldC1ncmlke2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MzMwcHggMWZyO2dhcDoxNHB4O30KICBAbWVkaWEobWF4LXdpZHRoOjkwMHB4KXsuYXNldC1ncmlke2dyaWQtdGVtcGxhdGUtY29sdW1uczoxZnI7fX0KICBpbnB1dCwgc2VsZWN0e3dpZHRoOjEwMCU7Ym94LXNpemluZzpib3JkZXItYm94O2JhY2tncm91bmQ6cmdiYSgyLDgsMTksMC43NSk7Y29sb3I6I2Y4ZmFmYztib3JkZXI6MXB4IHNvbGlkICMxZTI5M2I7cGFkZGluZzo4cHg7Ym9yZGVyLXJhZGl1czo2cHg7bWFyZ2luLXRvcDo0cHg7bWFyZ2luLWJvdHRvbTo5cHg7Zm9udC1zaXplOjEzcHg7fQogIGxhYmVse2ZvbnQtc2l6ZToxMS41cHg7Y29sb3I6IzM4YmRmODtmb250LXdlaWdodDpib2xkO30KICAudGFibGUtd3JhcHtvdmVyZmxvdy14OmF1dG87fQogIHRhYmxlLmFzZXQtdGJse3dpZHRoOjEwMCU7Ym9yZGVyLWNvbGxhcHNlOmNvbGxhcHNlO2ZvbnQtc2l6ZToxMnB4O21hcmdpbi10b3A6NnB4O21hcmdpbi1ib3R0b206MTZweDt9CiAgdGFibGUuYXNldC10YmwgdGgsIHRhYmxlLmFzZXQtdGJsIHRke2JvcmRlcjoxcHggc29saWQgcmdiYSgzMCw0MSw1OSwwLjkpO3BhZGRpbmc6N3B4O3RleHQtYWxpZ246bGVmdDt2ZXJ0aWNhbC1hbGlnbjptaWRkbGU7fQogIHRhYmxlLmFzZXQtdGJsIHRoe2JhY2tncm91bmQ6cmdiYSgxNSwyMyw0MiwwLjg1KTtjb2xvcjojMzhiZGY4O30KICAuYmFkZ2V7YmFja2dyb3VuZDojMDI4NGM3O2NvbG9yOiNmZmY7cGFkZGluZzozcHggN3B4O2JvcmRlci1yYWRpdXM6NXB4O2ZvbnQtc2l6ZToxMXB4O2ZvbnQtd2VpZ2h0OmJvbGQ7fQoKICAvKiBEUkFXRVIgT0JST0xBTiBBSSAqLwogICNwYW5lbC1jaGF0e3Bvc2l0aW9uOmZpeGVkO3JpZ2h0OjE2cHg7Ym90dG9tOjE2cHg7d2lkdGg6MzYwcHg7bWF4LXdpZHRoOjkydnc7YmFja2dyb3VuZDpyZ2JhKDYsMTMsMjgsMC45Mik7YmFja2Ryb3AtZmlsdGVyOmJsdXIoMTBweCk7Ym9yZGVyOjFweCBzb2xpZCAjMzhiZGY4O2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEycHg7ei1pbmRleDo5OTk5O30KPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KPGRpdiBjbGFzcz0iYmctZm90byI+PC9kaXY+CjxjYW52YXMgaWQ9ImJnLXBhcnRpa2VsIj48L2NhbnZhcz4KCjxkaXYgY2xhc3M9IndyYXAiPgogIDwhLS0gQklMQUggTkFWSUdBU0kgQVRBUyBJREVOVElLIFBSRURBVE9SIEhVRCAtLT4KICA8ZGl2IGNsYXNzPSJ0b3AtYmFyIj4KICAgIDxkaXYgc3R5bGU9ImRpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjEwcHg7ZmxleC13cmFwOndyYXA7Ij4KICAgICAgPHNwYW4gc3R5bGU9ImNvbG9yOiNlZjQ0NDQ7Ij7il488L3NwYW4+PHNwYW4gc3R5bGU9ImNvbG9yOiNmNTllMGI7Ij7il488L3NwYW4+PHNwYW4gc3R5bGU9ImNvbG9yOiMxMGI5ODE7Ij7il488L3NwYW4+CiAgICAgIDxiIGlkPSJodWQtZmlsZW5hbWUiIHN0eWxlPSJjb2xvcjojMzhiZGY4O2ZvbnQtc2l6ZToxM3B4OyI+ZmFqdW1fc3BpZGVyX2FpLnB5IOKAoiBGQUpVTSBGVUxMLVNDUkVFTiBQUkVEQVRPUiBIVUQ8L2I+CiAgICAgIDxidXR0b24gY2xhc3M9Im5hdi1idG4iIG9uY2xpY2s9InRvZ2dsZUNoYXQoKSI+8J+SrCBNYXN1ayBPYnJvbGFuIEFJPC9idXR0b24+CiAgICAgIDxidXR0b24gaWQ9ImJ0bi10YWItaHVkIiBjbGFzcz0ibmF2LWJ0biBhY3RpdmUiIG9uY2xpY2s9InBpbmRhaFRhYignaHVkJykiPvCflbfvuI8gTGF5YXIgQXVkaXQgVXRhbWE8L2J1dHRvbj4KICAgICAgPGJ1dHRvbiBpZD0iYnRuLXRhYi1hc2V0IiBjbGFzcz0ibmF2LWJ0biIgb25jbGljaz0icGluZGFoVGFiKCdhc2V0JykiPvCfk7cgS2FtZXJhIEFzZXQgS2VsdWFyPC9idXR0b24+CiAgICA8L2Rpdj4KICAgIDxkaXYgc3R5bGU9ImRpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjhweDsiPgogICAgICA8c3BhbiBpZD0ic3RhdHVzLXN5bmMiIHN0eWxlPSJjb2xvcjojMTBiOTgxO2ZvbnQtc2l6ZToxMXB4O2ZvbnQtd2VpZ2h0OmJvbGQ7Ij7il48gQ2xvdWQgMjQgSmFtIEFrdGlmPC9zcGFuPgogICAgICA8YnV0dG9uIGNsYXNzPSJuYXYtYnRuIiBvbmNsaWNrPSJhdHVyVG9rZW4oKSI+8J+UkSBUb2tlbiBDbG91ZDwvYnV0dG9uPgogICAgPC9kaXY+CiAgPC9kaXY+CgogIDwhLS0gPT09PT09PT09PT09PT09PT0gTEFZQVIgMTogUFJFREFUT1IgSFVEIEFTTEkgPT09PT09PT09PT09PT09PT0gLS0+CiAgPGRpdiBpZD0ibGF5YXItaHVkIj4KICAgIDxkaXYgY2xhc3M9Imh1ZC10b29sYmFyIj4KICAgICAgPHNwYW4gaWQ9Im5hbWEtZmlsZS1ha3RpZiIgc3R5bGU9ImNvbG9yOiM5NGEzYjg7Zm9udC1zaXplOjEycHg7Ij5mYWp1bV9zcGlkZXJfYWkucHk8L3NwYW4+CiAgICAgIDxkaXYgc3R5bGU9ImRpc3BsYXk6ZmxleDtnYXA6NnB4O2ZsZXgtd3JhcDp3cmFwOyI+CiAgICAgICAgPGlucHV0IHR5cGU9ImZpbGUiIGlkPSJpbnAtZmlsZS1odWQiIGFjY2VwdD0iLnB5LC5qcywuaHRtbCwudHh0LC5qc29uLC54bHMsLnhsc3gsLmNzdiwuZG9jLC5kb2N4IiBzdHlsZT0iZGlzcGxheTpub25lOyIgb25jaGFuZ2U9ImJ1a2FGaWxlSHVkKHRoaXMpIi8+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYnRuIiBzdHlsZT0iYmFja2dyb3VuZDojZjU5ZTBiO2NvbG9yOiMwMjA2MTc7IiBvbmNsaWNrPSJkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaW5wLWZpbGUtaHVkJykuY2xpY2soKSI+8J+TgiBCdWthIEZpbGU8L2J1dHRvbj4KICAgICAgICA8YnV0dG9uIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiNlYzQ4OTk7Y29sb3I6I2ZmZjsiIG9uY2xpY2s9InBpbmRhaURhblBlcmJhaWtpKCkiPuKaoSBQaW5kYWkgJiBQZXJiYWlraTwvYnV0dG9uPgogICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImJhY2tncm91bmQ6IzYzNjZmMTtjb2xvcjojZmZmOyIgb25jbGljaz0ic2ltcGFuSGFzaWxIdWQoKSI+8J+SviBTaW1wYW48L2J1dHRvbj4KICAgICAgICA8YnV0dG9uIGlkPSJidG4tc3VhcmEiIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiMwZjE3MmE7Y29sb3I6IzEwYjk4MTtib3JkZXI6MXB4IHNvbGlkICMxMGI5ODE7IiBvbmNsaWNrPSJ0b2dnbGVTdWFyYSgpIj7wn5SKIFN1YXJhOiBPTjwvYnV0dG9uPgogICAgICA8L2Rpdj4KICAgIDwvZGl2PgoKICAgIDxkaXYgY2xhc3M9Imh1ZC1tYWluIj4KICAgICAgPGRpdiBjbGFzcz0iaHVkLWVkaXRvci1ib3giPgogICAgICAgIDx0ZXh0YXJlYSBpZD0iZWRpdG9yLWh1ZCIgcGxhY2Vob2xkZXI9IlRlbXBlbGthbiBrb2RlIGF0YXUga2xpayAnQnVrYSBGaWxlJyB1bnR1ayBtZW5nYXVkaXQgZmlsZSBQeXRob24sIEhUTUwsIEV4Y2VsICgueGxzeC8ueGxzKSwgYXRhdSBXb3JkICguZG9jeCkuLi4iPjwvdGV4dGFyZWE+CiAgICAgICAgPGRpdiBpZD0icHJldmlldy1kb2t1bWVuIj48L2Rpdj4KICAgICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyO21hcmdpbi10b3A6OHB4O3BhZGRpbmctdG9wOjhweDtib3JkZXItdG9wOjFweCBzb2xpZCByZ2JhKDU2LDE4OSwyNDgsMC4yKTtmb250LXNpemU6MTEuNXB4OyI+CiAgICAgICAgICA8c3BhbiBzdHlsZT0iY29sb3I6IzM4YmRmODsiPuKAoiBBTElSQU4gS0VQVVRVU0FOICYgS09MT00gS0VTQUxBSEFOIE9UT01BVElTPC9zcGFuPgogICAgICAgICAgPHNwYW4gaWQ9ImxvZy1rZXB1dHVzYW4iIHN0eWxlPSJjb2xvcjojMTBiOTgxOyI+U2lzdGVtIEFTVCBQcmVkYXRvciBOZXVyYWwgc2lhcCBtZW1pbmRhaS48L3NwYW4+CiAgICAgICAgPC9kaXY+CiAgICAgIDwvZGl2PgoKICAgICAgPGRpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJub2RlLWNhcmQgbm9kZS1mYXN0Ij4KICAgICAgICAgIDxkaXYgc3R5bGU9ImJhY2tncm91bmQ6IzEwYjk4MTtjb2xvcjojMDIwNjE3O2ZvbnQtc2l6ZToxMHB4O2ZvbnQtd2VpZ2h0OmJvbGQ7cGFkZGluZzoycHggNnB4O2JvcmRlci1yYWRpdXM6NHB4O2Rpc3BsYXk6aW5saW5lLWJsb2NrOyI+c2tvciAmbHQ7IDAuNDA8L2Rpdj4KICAgICAgICAgIDxkaXYgc3R5bGU9ImZsb2F0OnJpZ2h0O2NvbG9yOiMxMGI5ODE7Zm9udC1zaXplOjIwcHg7Zm9udC13ZWlnaHQ6Ym9sZDsiIGlkPSJjbnQtZmFzdCI+MDwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjExcHg7Y29sb3I6Izk0YTNiODttYXJnaW4tdG9wOjRweDsiPkZBU1QtTk9ERTwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjEycHg7Y29sb3I6IzEwYjk4MTtmb250LXdlaWdodDpib2xkOyI+4oaSIEZhc3QgUHl0aG9uPC9kaXY+CiAgICAgICAgPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0ibm9kZS1jYXJkIG5vZGUtbG9naWMiPgogICAgICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDojZjU5ZTBiO2NvbG9yOiMwMjA2MTc7Zm9udC1zaXplOjEwcHg7Zm9udC13ZWlnaHQ6Ym9sZDtwYWRkaW5nOjJweCA2cHg7Ym9yZGVyLXJhZGl1czo0cHg7ZGlzcGxheTppbmxpbmUtYmxvY2s7Ij4wLjQwIC0gMC43NTwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZmxvYXQ6cmlnaHQ7Y29sb3I6I2Y1OWUwYjtmb250LXNpemU6MjBweDtmb250LXdlaWdodDpib2xkOyIgaWQ9ImNudC1sb2dpYyI+MDwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjExcHg7Y29sb3I6Izk0YTNiODttYXJnaW4tdG9wOjRweDsiPkxPR0lDLU5PREU8L2Rpdj4KICAgICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMnB4O2NvbG9yOiNmNTllMGI7Zm9udC13ZWlnaHQ6Ym9sZDsiPuKGkiBMb2dpa2EgTWVuZW5nYWg8L2Rpdj4KICAgICAgICA8L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJub2RlLWNhcmQgbm9kZS1oZWF2eSI+CiAgICAgICAgICA8ZGl2IHN0eWxlPSJiYWNrZ3JvdW5kOiNlZjQ0NDQ7Y29sb3I6I2ZmZjtmb250LXNpemU6MTBweDtmb250LXdlaWdodDpib2xkO3BhZGRpbmc6MnB4IDZweDtib3JkZXItcmFkaXVzOjRweDtkaXNwbGF5OmlubGluZS1ibG9jazsiPnNrb3IgJmd0Oz0gMC43NTwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZmxvYXQ6cmlnaHQ7Y29sb3I6I2VmNDQ0NDtmb250LXNpemU6MjBweDtmb250LXdlaWdodDpib2xkOyIgaWQ9ImNudC1oZWF2eSI+MDwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjExcHg7Y29sb3I6Izk0YTNiODttYXJnaW4tdG9wOjRweDsiPkhFQVZZLU5PREU8L2Rpdj4KICAgICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMnB4O2NvbG9yOiNlZjQ0NDQ7Zm9udC13ZWlnaHQ6Ym9sZDsiPuKGkiBLcml0aXMgLyBFcnJvcjwvZGl2PgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtYm94Ij4KICAgICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMC41cHg7Y29sb3I6Izk0YTNiODsiPuKAoiBTVURBSCBESVJPVVRJTkcgPHNwYW4gc3R5bGU9ImZsb2F0OnJpZ2h0OyIgaWQ9ImNudC1mdW5nc2kiPjAgZnVuZ3NpPC9zcGFuPjwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjIycHg7Y29sb3I6I2VmNDQ0NDtmb250LXdlaWdodDpib2xkO21hcmdpbjo0cHggMDsiIGlkPSJjbnQtdG90YWwiPjA8L2Rpdj4KICAgICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMXB4O2NvbG9yOiM5NGEzYjg7Ij5mYXN0IDxzcGFuIHN0eWxlPSJmbG9hdDpyaWdodDsiIGlkPSJiYXItZmFzdCI+MDwvc3Bhbj48L2Rpdj4KICAgICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMXB4O2NvbG9yOiM5NGEzYjg7Ij5sb2dpYyA8c3BhbiBzdHlsZT0iZmxvYXQ6cmlnaHQ7IiBpZD0iYmFyLWxvZ2ljIj4wPC9zcGFuPjwvZGl2PgogICAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjExcHg7Y29sb3I6Izk0YTNiODsiPmhlYXZ5IDxzcGFuIHN0eWxlPSJmbG9hdDpyaWdodDsiIGlkPSJiYXItaGVhdnkiPjA8L3NwYW4+PC9kaXY+CiAgICAgICAgPC9kaXY+CiAgICAgIDwvZGl2PgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iaHVkLWJvdHRvbSI+CiAgICAgIDxkaXYgY2xhc3M9InN0YXQtYm94Ij4KICAgICAgICA8ZGl2IHN0eWxlPSJmb250LXNpemU6MTBweDtjb2xvcjojOTRhM2I4OyI+4oCiIFBFVEEgS0VSVU1JVEFOPC9kaXY+CiAgICAgICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjEzcHg7Y29sb3I6IzM4YmRmODtmb250LXdlaWdodDpib2xkO21hcmdpbi10b3A6NHB4OyI+QVNUIFByZWRhdG9yIE5ldXJhbDwvZGl2PgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0ic3RhdC1ib3giPgogICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMHB4O2NvbG9yOiM5NGEzYjg7Ij7igKIgVE9LRU4gRElCQUNBIDxzcGFuIHN0eWxlPSJmbG9hdDpyaWdodDsiIGlkPSJjbnQtdG9rZW4iPjA8L3NwYW4+PC9kaXY+CiAgICAgICAgPGRpdiBzdHlsZT0iY29sb3I6IzM4YmRmODtsZXR0ZXItc3BhY2luZzozcHg7bWFyZ2luLXRvcDo0cHg7Ij7igKLigKLigKLigKLigKLigKLigKLigKLigKLigKLigKLigKLigKLigKLigKLigKI8L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InN0YXQtYm94Ij4KICAgICAgICA8ZGl2IHN0eWxlPSJmb250LXNpemU6MTBweDtjb2xvcjojOTRhM2I4OyI+4oCiIENBS1VQQU4gS09ERTwvZGl2PgogICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxNXB4O2NvbG9yOiMzOGJkZjg7Zm9udC13ZWlnaHQ6Ym9sZDttYXJnaW4tdG9wOjRweDsiIGlkPSJwY3QtY2FrdXBhbiI+MCU8L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InN0YXQtYm94Ij4KICAgICAgICA8ZGl2IHN0eWxlPSJmb250LXNpemU6MTBweDtjb2xvcjojOTRhM2I4OyI+4oCiIFNUQVRVUyBQUkVEQVRPUjwvZGl2PgogICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxM3B4O2NvbG9yOiNlMmU4ZjA7Zm9udC13ZWlnaHQ6Ym9sZDttYXJnaW4tdG9wOjRweDsiIGlkPSJzdGF0dXMtcHJlZGF0b3IiPlN0YW5kYnk8L2Rpdj4KICAgICAgPC9kaXY+CiAgICA8L2Rpdj4KICA8L2Rpdj4KCiAgPCEtLSA9PT09PT09PT09PT09PT09PSBMQVlBUiAyOiBLQU1FUkEgQVNFVCBLRUxVQVIgPT09PT09PT09PT09PT09PT0gLS0+CiAgPGRpdiBpZD0ibGF5YXItYXNldCIgY2xhc3M9ImFzZXQtZ3JpZCBoaWRkZW4iPgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxoMyBzdHlsZT0ibWFyZ2luLXRvcDowO2NvbG9yOiMzOGJkZjg7Zm9udC1zaXplOjE0cHg7Ij7wn5O4IEtBTUVSQSBMQU5HU1VORyAmIElOUFVUIChpT1MgLyBBTkRST0lEIC8gTEFQVE9QKTwvaDM+CiAgICAgIDx2aWRlbyBpZD0idmlkS2FtZXJhIiBhdXRvcGxheSBwbGF5c2lubGluZSBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6MTkwcHg7YmFja2dyb3VuZDojMDAwO2JvcmRlci1yYWRpdXM6OHB4O29iamVjdC1maXQ6Y292ZXI7ZGlzcGxheTpub25lO21hcmdpbi1ib3R0b206OHB4OyI+PC92aWRlbz4KICAgICAgPGltZyBpZD0icHJldkZvdG8iIHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDoxOTBweDtvYmplY3QtZml0OmNvdmVyO2JvcmRlci1yYWRpdXM6OHB4O2Rpc3BsYXk6bm9uZTttYXJnaW4tYm90dG9tOjhweDtib3JkZXI6MXB4IHNvbGlkICMxMGI5ODE7Ii8+CiAgICAgIDxkaXYgc3R5bGU9ImRpc3BsYXk6ZmxleDtnYXA6NnB4O21hcmdpbi1ib3R0b206MTBweDsiPgogICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImZsZXg6MTtiYWNrZ3JvdW5kOiMwMjg0Yzc7Y29sb3I6I2ZmZjsiIG9uY2xpY2s9ImJ1a2FLYW1lcmFXZWIoKSI+8J+TtyBCdWthIEthbWVyYTwvYnV0dG9uPgogICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImZsZXg6MTtiYWNrZ3JvdW5kOiNmNTllMGI7Y29sb3I6IzAyMDYxNzsiIG9uY2xpY2s9ImplcHJldEZvdG9XZWIoKSI+4pqhIEFtYmlsIEZvdG88L2J1dHRvbj4KICAgICAgPC9kaXY+CiAgICAgIDxsYWJlbD5KZW5pcyAmIE5hbWEgQmFyYW5nIC8gT2JqZWs8L2xhYmVsPgogICAgICA8aW5wdXQgaWQ9Im5hbWEiIHBsYWNlaG9sZGVyPSJDb250b2g6IExhcHRvcCBBc3VzIC8gS2VydGFzIEhWUyBBNCAvIFRlbnNpbWV0ZXIuLi4iLz4KICAgICAgPGxhYmVsPkthdGVnb3JpIFRhYmVsPC9sYWJlbD4KICAgICAgPHNlbGVjdCBpZD0ia2F0Ij4KICAgICAgICA8b3B0aW9uIHZhbHVlPSJoYWJpc19wYWthaSI+QmFyYW5nIEhhYmlzIFBha2FpIC8gUGVyc2VkaWFhbjwvb3B0aW9uPgogICAgICAgIDxvcHRpb24gdmFsdWU9ImFzZXRfdGV0YXAiPkJhcmFuZyBFbGVrdHJvbmlrIC8gQXNldCBUZXRhcCAoQk1EKTwvb3B0aW9uPgogICAgICAgIDxvcHRpb24gdmFsdWU9ImFzZXRfcnVzYWsiPkJhcmFuZyBSdXNhayAoQXNldCBUZXRhcCwgRWxla3Ryb25payAmIEFsYXQgTWVkaXMpPC9vcHRpb24+CiAgICAgIDwvc2VsZWN0PgogICAgICA8bGFiZWw+RXN0aW1hc2kgVWt1cmFuIChUaW5nZ2kgw5cgTGViYXIpPC9sYWJlbD4KICAgICAgPGlucHV0IGlkPSJ1a3VyYW4iIHZhbHVlPSJUaW5nZ2kgwrEyMCBjbSDDlyBMZWJhciDCsTE1IGNtIChTZWRhbmcpIi8+CiAgICAgIDxkaXYgc3R5bGU9ImRpc3BsYXk6ZmxleDtnYXA6OHB4OyI+CiAgICAgICAgPGRpdiBzdHlsZT0iZmxleDoxOyI+PGxhYmVsPkp1bWxhaDwvbGFiZWw+PGlucHV0IGlkPSJqbWwiIHZhbHVlPSIxIi8+PC9kaXY+CiAgICAgICAgPGRpdiBzdHlsZT0iZmxleDoxOyI+PGxhYmVsPlNhdHVhbjwvbGFiZWw+PGlucHV0IGlkPSJzYXQiIHZhbHVlPSJVbml0Ii8+PC9kaXY+CiAgICAgIDwvZGl2PgogICAgICA8bGFiZWw+TmFtYSBQZWdhd2FpIC8gUGVsYXBvcjwvbGFiZWw+CiAgICAgIDxpbnB1dCBpZD0icGVuZ2FtYmlsIiBwbGFjZWhvbGRlcj0iS2V0aWsgbmFtYSBwZWdhd2FpLi4uIi8+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9IndpZHRoOjEwMCU7YmFja2dyb3VuZDojMTBiOTgxO2NvbG9yOiMwMjA2MTc7IiBvbmNsaWNrPSJraXJpbURhdGFDbG91ZCgpIj7inJQgU0lNUEFOICYgVU5HR0FIIEtFIENMT1VEPC9idXR0b24+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJjYXJkIj4KICAgICAgPGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjsiPgogICAgICAgIDxoMyBzdHlsZT0ibWFyZ2luOjA7Y29sb3I6I2ZiYmYyNDtmb250LXNpemU6MTRweDsiPvCfk6YgQkFSQU5HIEhBQklTIFBBS0FJIC8gUEVSU0VESUFBTjwvaDM+CiAgICAgICAgPGRpdj4KICAgICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImJhY2tncm91bmQ6IzAyODRjNztjb2xvcjojZmZmOyIgb25jbGljaz0idW5kdWhXb3JkKCdoYWJpc19wYWthaScpIj5Xb3JkPC9idXR0b24+CiAgICAgICAgICA8YnV0dG9uIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiMxMGI5ODE7Y29sb3I6IzAyMDYxNzsiIG9uY2xpY2s9InVuZHVoRXhjZWwoJ2hhYmlzX3Bha2FpJykiPkV4Y2VsPC9idXR0b24+CiAgICAgICAgICA8YnV0dG9uIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiNlZjQ0NDQ7Y29sb3I6I2ZmZjsiIG9uY2xpY2s9IndpbmRvdy5wcmludCgpIj5QREY8L2J1dHRvbj4KICAgICAgICA8L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InRhYmxlLXdyYXAiPjx0YWJsZSBjbGFzcz0iYXNldC10YmwiPjx0aGVhZD48dHI+PHRoPk5vPC90aD48dGg+VGFuZ2dhbCwgSmFtICYgVGFodW48L3RoPjx0aD5KZW5pcyAmIE5hbWEgT2JqZWs8L3RoPjx0aD5Va3VyYW4gKFRpbmdnaSDDlyBMZWJhcik8L3RoPjx0aD5KbWw8L3RoPjx0aD5QZWdhd2FpPC90aD48dGg+Rm90byBEb2t1bWVudGFzaTwvdGg+PHRoPkFrc2k8L3RoPjwvdHI+PC90aGVhZD48dGJvZHkgaWQ9InRiLWhhYmlzIj48L3Rib2R5PjwvdGFibGU+PC9kaXY+CgogICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyO21hcmdpbi10b3A6MTJweDsiPgogICAgICAgIDxoMyBzdHlsZT0ibWFyZ2luOjA7Y29sb3I6IzM4YmRmODtmb250LXNpemU6MTRweDsiPvCfkrsgQkFSQU5HIEVMRUtUUk9OSUsgLyBBU0VUIFRFVEFQIChCTUQpPC9oMz4KICAgICAgICA8ZGl2PgogICAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYnRuIiBzdHlsZT0iYmFja2dyb3VuZDojMDI4NGM3O2NvbG9yOiNmZmY7IiBvbmNsaWNrPSJ1bmR1aFdvcmQoJ2FzZXRfdGV0YXAnKSI+V29yZDwvYnV0dG9uPgogICAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYnRuIiBzdHlsZT0iYmFja2dyb3VuZDojMTBiOTgxO2NvbG9yOiMwMjA2MTc7IiBvbmNsaWNrPSJ1bmR1aEV4Y2VsKCdhc2V0X3RldGFwJykiPkV4Y2VsPC9idXR0b24+CiAgICAgICAgICA8YnV0dG9uIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiNlZjQ0NDQ7Y29sb3I6I2ZmZjsiIG9uY2xpY2s9IndpbmRvdy5wcmludCgpIj5QREY8L2J1dHRvbj4KICAgICAgICA8L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InRhYmxlLXdyYXAiPjx0YWJsZSBjbGFzcz0iYXNldC10YmwiPjx0aGVhZD48dHI+PHRoPk5vPC90aD48dGg+VGFuZ2dhbCwgSmFtICYgVGFodW48L3RoPjx0aD5KZW5pcyAmIE5hbWEgT2JqZWs8L3RoPjx0aD5Va3VyYW4gKFRpbmdnaSDDlyBMZWJhcik8L3RoPjx0aD5KbWw8L3RoPjx0aD5QZWdhd2FpPC90aD48dGg+Rm90byBEb2t1bWVudGFzaTwvdGg+PHRoPkFrc2k8L3RoPjwvdHI+PC90aGVhZD48dGJvZHkgaWQ9InRiLXRldGFwIj48L3Rib2R5PjwvdGFibGU+PC9kaXY+CgogICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyO21hcmdpbi10b3A6MTJweDsiPgogICAgICAgIDxoMyBzdHlsZT0ibWFyZ2luOjA7Y29sb3I6I2Y4NzE3MTtmb250LXNpemU6MTRweDsiPuKaoO+4jyBCQVJBTkcgUlVTQUsgKEFTRVQgVEVUQVAsIEVMRUtUUk9OSUsgJiBBTEFUIE1FRElTKTwvaDM+CiAgICAgICAgPGRpdj4KICAgICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImJhY2tncm91bmQ6IzAyODRjNztjb2xvcjojZmZmOyIgb25jbGljaz0idW5kdWhXb3JkKCdhc2V0X3J1c2FrJykiPldvcmQ8L2J1dHRvbj4KICAgICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImJhY2tncm91bmQ6IzEwYjk4MTtjb2xvcjojMDIwNjE3OyIgb25jbGljaz0idW5kdWhFeGNlbCgnYXNldF9ydXNhaycpIj5FeGNlbDwvYnV0dG9uPgogICAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYnRuIiBzdHlsZT0iYmFja2dyb3VuZDojZWY0NDQ0O2NvbG9yOiNmZmY7IiBvbmNsaWNrPSJ3aW5kb3cucHJpbnQoKSI+UERGPC9idXR0b24+CiAgICAgICAgPC9kaXY+CiAgICAgIDwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJ0YWJsZS13cmFwIj48dGFibGUgY2xhc3M9ImFzZXQtdGJsIj48dGhlYWQ+PHRyPjx0aD5ObzwvdGg+PHRoPlRhbmdnYWwsIEphbSAmIFRhaHVuPC90aD48dGg+SmVuaXMgJiBOYW1hIE9iamVrPC90aD48dGg+VWt1cmFuIChUaW5nZ2kgw5cgTGViYXIpPC90aD48dGg+Sm1sPC90aD48dGg+UGVsYXBvcjwvdGg+PHRoPkZvdG8gRG9rdW1lbnRhc2k8L3RoPjx0aD5Ba3NpPC90aD48L3RyPjwvdGhlYWQ+PHRib2R5IGlkPSJ0Yi1ydXNhayI+PC90Ym9keT48L3RhYmxlPjwvZGl2PgogICAgPC9kaXY+CiAgPC9kaXY+CjwvZGl2PgoKPCEtLSBEUkFXRVIgT0JST0xBTiBBSSAtLT4KPGRpdiBpZD0icGFuZWwtY2hhdCIgY2xhc3M9ImhpZGRlbiI+CiAgPGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjttYXJnaW4tYm90dG9tOjhweDsiPgogICAgPGIgc3R5bGU9ImNvbG9yOiMzOGJkZjg7Zm9udC1zaXplOjEzcHg7Ij7wn6SWIE9CUk9MQU4gQVNJU1RFTiBBVURJVCAmIEFTRVQ8L2I+CiAgICA8YnV0dG9uIG9uY2xpY2s9InRvZ2dsZUNoYXQoKSIgc3R5bGU9ImJhY2tncm91bmQ6bm9uZTtib3JkZXI6bm9uZTtjb2xvcjojZWY0NDQ0O2ZvbnQtd2VpZ2h0OmJvbGQ7Y3Vyc29yOnBvaW50ZXI7Ij7inJY8L2J1dHRvbj4KICA8L2Rpdj4KICA8ZGl2IGlkPSJjaGF0LWxvZyIgc3R5bGU9ImhlaWdodDoyMjBweDtvdmVyZmxvdy15OmF1dG87YmFja2dyb3VuZDpyZ2JhKDIsOCwxOSwwLjgpO2JvcmRlcjoxcHggc29saWQgIzFlMjkzYjtib3JkZXItcmFkaXVzOjZweDtwYWRkaW5nOjhweDtmb250LXNpemU6MTJweDttYXJnaW4tYm90dG9tOjhweDsiPgogICAgPGRpdiBzdHlsZT0iY29sb3I6Izk0YTNiODsiPkhhbG8hIFNheWEgc2lhcCBtZW1iYW50dSBhdWRpdCBrb2RlLCBwZW1lcmlrc2FhbiBkb2t1bWVuIEV4Y2VsL1dvcmQsIGRhbiByZWthcCBhc2V0IFB1c2tlc21hcyBLYWphbmcuPC9kaXY+CiAgPC9kaXY+CiAgPGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2dhcDo2cHg7Ij4KICAgIDxpbnB1dCBpZD0iY2hhdC1pbnAiIHBsYWNlaG9sZGVyPSJUdWxpcyBwZXJ0YW55YWFuLi4uIiBzdHlsZT0ibWFyZ2luOjA7ZmxleDoxOyIgb25rZXlkb3duPSJpZihldmVudC5rZXk9PT0nRW50ZXInKWtpcmltQ2hhdCgpIi8+CiAgICA8YnV0dG9uIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiMxMGI5ODE7Y29sb3I6IzAyMDYxNzsiIG9uY2xpY2s9ImtpcmltQ2hhdCgpIj5LaXJpbTwvYnV0dG9uPgogIDwvZGl2Pgo8L2Rpdj4KCjxzY3JpcHQ+CmNvbnN0IFJFUE8gPSAiUHVza2VzbWFzLWRlYnVnL2thbWVyYS1hc2V0LWthamFuZyI7CmNvbnN0IEFQSV9CQVNFID0gYXRvYigiYUhSMGNITTZMeTloY0drdVoybDBhSFZpTG1OdmJTOXlaWEJ2Y3k4PSIpICsgUkVQTyArICIvY29udGVudHMvIjsKbGV0IGRiQ2xvdWQgPSB7aGFiaXNfcGFrYWk6IG5ldyBBcnJheSgpLCBhc2V0X3RldGFwOiBuZXcgQXJyYXkoKSwgYXNldF9ydXNhazogbmV3IEFycmF5KCl9OwpsZXQgc2hhRGIgPSBudWxsLCBmb3RvQmFzZTY0ID0gIiIsIHN0cmVhbU9iaiA9IG51bGwsIHN1YXJhT24gPSB0cnVlLCBuYW1hRmlsZVNla2FyYW5nID0gImZhanVtX3NwaWRlcl9haS5weSI7CgpmdW5jdGlvbiBwaW5kYWhUYWIodGFiKXsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgibGF5YXItaHVkIikuY2xhc3NMaXN0LnRvZ2dsZSgiaGlkZGVuIiwgdGFiICE9PSAiaHVkIik7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImxheWFyLWFzZXQiKS5jbGFzc0xpc3QudG9nZ2xlKCJoaWRkZW4iLCB0YWIgIT09ICJhc2V0Iik7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImJ0bi10YWItaHVkIikuY2xhc3NMaXN0LnRvZ2dsZSgiYWN0aXZlIiwgdGFiID09PSAiaHVkIik7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImJ0bi10YWItYXNldCIpLmNsYXNzTGlzdC50b2dnbGUoImFjdGl2ZSIsIHRhYiA9PT0gImFzZXQiKTsKfQpmdW5jdGlvbiB0b2dnbGVDaGF0KCl7IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwYW5lbC1jaGF0IikuY2xhc3NMaXN0LnRvZ2dsZSgiaGlkZGVuIik7IH0KZnVuY3Rpb24gdG9nZ2xlU3VhcmEoKXsgc3VhcmFPbiA9ICFzdWFyYU9uOyBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiYnRuLXN1YXJhIikudGV4dENvbnRlbnQgPSBzdWFyYU9uID8gIvCflIogU3VhcmE6IE9OIiA6ICLwn5SHIFN1YXJhOiBPRkYiOyB9CmZ1bmN0aW9uIGJpY2FyYSh0ZWtzKXsgaWYoc3VhcmFPbiAmJiAic3BlZWNoU3ludGhlc2lzIiBpbiB3aW5kb3cpeyBjb25zdCB1ID0gbmV3IFNwZWVjaFN5bnRoZXNpc1V0dGVyYW5jZSh0ZWtzKTsgdS5sYW5nID0gImlkLUlEIjsgc3BlZWNoU3ludGhlc2lzLnNwZWFrKHUpOyB9IH0KCmZ1bmN0aW9uIGJ1a2FGaWxlSHVkKGlucCl7CiAgY29uc3QgZiA9IGlucC5maWxlc1swXTsgaWYoIWYpIHJldHVybjsKICBuYW1hRmlsZVNla2FyYW5nID0gZi5uYW1lOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJuYW1hLWZpbGUtYWt0aWYiKS50ZXh0Q29udGVudCA9IGYubmFtZTsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiaHVkLWZpbGVuYW1lIikudGV4dENvbnRlbnQgPSBmLm5hbWUgKyAiIOKAoiBGQUpVTSBGVUxMLVNDUkVFTiBQUkVEQVRPUiBIVUQiOwogIGNvbnN0IGV4dCA9IGYubmFtZS5zcGxpdCgiLiIpLnBvcCgpLnRvTG93ZXJDYXNlKCk7CiAgY29uc3QgZWQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZWRpdG9yLWh1ZCIpOwogIGNvbnN0IHByZXYgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicHJldmlldy1kb2t1bWVuIik7CgogIGlmKFsieGxzeCIsInhscyIsImNzdiJdLmluY2x1ZGVzKGV4dCkpewogICAgY29uc3QgciA9IG5ldyBGaWxlUmVhZGVyKCk7CiAgICByLm9ubG9hZCA9IGUgPT4gewogICAgICB0cnkgewogICAgICAgIGNvbnN0IHdiID0gWExTWC5yZWFkKGUudGFyZ2V0LnJlc3VsdCwge3R5cGU6ImFycmF5In0pOwogICAgICAgIGNvbnN0IHdzID0gd2IuU2hlZXRzW3diLlNoZWV0TmFtZXNbMF1dOwogICAgICAgIGNvbnN0IGh0bWxUYmwgPSBYTFNYLnV0aWxzLnNoZWV0X3RvX2h0bWwod3MpOwogICAgICAgIGVkLnN0eWxlLmRpc3BsYXkgPSAibm9uZSI7CiAgICAgICAgcHJldi5zdHlsZS5kaXNwbGF5ID0gImJsb2NrIjsKICAgICAgICBwcmV2LmlubmVySFRNTCA9ICI8aDQgc3R5bGU9J21hcmdpbi10b3A6MDsnPvCfk4ogUFJBVElOSkFVIEFVRElUIEVYQ0VMOiAiICsgZi5uYW1lICsgIjwvaDQ+IiArIGh0bWxUYmw7CiAgICAgICAgY29uc3Qgcm93cyA9IFhMU1gudXRpbHMuc2hlZXRfdG9fanNvbih3cyk7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImNudC10b2tlbiIpLnRleHRDb250ZW50ID0gcm93cy5sZW5ndGg7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInBjdC1jYWt1cGFuIikudGV4dENvbnRlbnQgPSAiMTAwJSI7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInN0YXR1cy1wcmVkYXRvciIpLnRleHRDb250ZW50ID0gIkRva3VtZW4gRXhjZWwgRGlhdWRpdCI7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImxvZy1rZXB1dHVzYW4iKS50ZXh0Q29udGVudCA9ICLinJQgIiArIHJvd3MubGVuZ3RoICsgIiBiYXJpcyBkYXRhIEV4Y2VsIGJlcmhhc2lsIGRpYmFjYSAmIGRpdGFtcGlsa2FuIHJhcGkuIjsKICAgICAgICBiaWNhcmEoIkRva3VtZW4gRXhjZWwgIiArIGYubmFtZSArICIgYmVyaGFzaWwgZGlidWthLiBEaXRlbXVrYW4gIiArIHJvd3MubGVuZ3RoICsgIiBiYXJpcyBkYXRhLiIpOwogICAgICB9IGNhdGNoKGVycil7CiAgICAgICAgY29uc3QgclR4dCA9IG5ldyBGaWxlUmVhZGVyKCk7CiAgICAgICAgclR4dC5vbmxvYWQgPSBldiA9PiB7IGVkLnN0eWxlLmRpc3BsYXkgPSAibm9uZSI7IHByZXYuc3R5bGUuZGlzcGxheSA9ICJibG9jayI7IHByZXYuaW5uZXJIVE1MID0gZXYudGFyZ2V0LnJlc3VsdDsgfTsKICAgICAgICByVHh0LnJlYWRBc1RleHQoZik7CiAgICAgIH0KICAgIH07CiAgICByLnJlYWRBc0FycmF5QnVmZmVyKGYpOwogIH0gZWxzZSBpZihleHQgPT09ICJkb2N4Iil7CiAgICBjb25zdCByID0gbmV3IEZpbGVSZWFkZXIoKTsKICAgIHIub25sb2FkID0gZSA9PiB7CiAgICAgIG1hbW1vdGguY29udmVydFRvSHRtbCh7YXJyYXlCdWZmZXI6IGUudGFyZ2V0LnJlc3VsdH0pLnRoZW4ocmVzID0+IHsKICAgICAgICBlZC5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogICAgICAgIHByZXYuc3R5bGUuZGlzcGxheSA9ICJibG9jayI7CiAgICAgICAgcHJldi5pbm5lckhUTUwgPSAiPGg0IHN0eWxlPSdtYXJnaW4tdG9wOjA7Jz7wn5OEIFBSQVRJTkpBVSBBVURJVCBXT1JEOiAiICsgZi5uYW1lICsgIjwvaDQ+IiArIHJlcy52YWx1ZTsKICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicGN0LWNha3VwYW4iKS50ZXh0Q29udGVudCA9ICIxMDAlIjsKICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgic3RhdHVzLXByZWRhdG9yIikudGV4dENvbnRlbnQgPSAiRG9rdW1lbiBXb3JkIERpYXVkaXQiOwogICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJsb2cta2VwdXR1c2FuIikudGV4dENvbnRlbnQgPSAi4pyUIERva3VtZW4gV29yZCBiZXJoYXNpbCBkaWVrc3RyYWsgYmVyc2loIHRhbnBhIHRhZyBIVE1MIG1lbnRhaC4iOwogICAgICAgIGJpY2FyYSgiRG9rdW1lbiBXb3JkICIgKyBmLm5hbWUgKyAiIGJlcmhhc2lsIGRpYnVrYS4iKTsKICAgICAgfSk7CiAgICB9OwogICAgci5yZWFkQXNBcnJheUJ1ZmZlcihmKTsKICB9IGVsc2UgewogICAgY29uc3QgciA9IG5ldyBGaWxlUmVhZGVyKCk7CiAgICByLm9ubG9hZCA9IGUgPT4gewogICAgICBwcmV2LnN0eWxlLmRpc3BsYXkgPSAibm9uZSI7CiAgICAgIGVkLnN0eWxlLmRpc3BsYXkgPSAiYmxvY2siOwogICAgICBsZXQgaXNpID0gZS50YXJnZXQucmVzdWx0OwogICAgICBpZihpc2kudHJpbSgpLnN0YXJ0c1dpdGgoIjxodG1sIikgJiYgaXNpLmluY2x1ZGVzKCI8dGFibGUiKSl7CiAgICAgICAgZWQuc3R5bGUuZGlzcGxheSA9ICJub25lIjsKICAgICAgICBwcmV2LnN0eWxlLmRpc3BsYXkgPSAiYmxvY2siOwogICAgICAgIHByZXYuaW5uZXJIVE1MID0gaXNpOwogICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJsb2cta2VwdXR1c2FuIikudGV4dENvbnRlbnQgPSAi4pyUIExhcG9yYW4gdGFiZWwgdGVyZGV0ZWtzaSBkYW4gZGl0YW1waWxrYW4gc2ViYWdhaSBwcmF0aW5qYXUgZG9rdW1lbiByYXBpLiI7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgZWQudmFsdWUgPSBpc2k7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImxvZy1rZXB1dHVzYW4iKS50ZXh0Q29udGVudCA9ICLinJQgRmlsZSAnIiArIGYubmFtZSArICInIGRpbXVhdCAoIiArIGlzaS5sZW5ndGggKyAiIGthcmFrdGVyKS4iOwogICAgICB9CiAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwY3QtY2FrdXBhbiIpLnRleHRDb250ZW50ID0gIjEwMCUiOwogICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgic3RhdHVzLXByZWRhdG9yIikudGV4dENvbnRlbnQgPSAiU2lhcCBEaXBpbmRhaSI7CiAgICB9OwogICAgci5yZWFkQXNUZXh0KGYpOwogIH0KfQoKZnVuY3Rpb24gcGluZGFpRGFuUGVyYmFpa2koKXsKICBjb25zdCBlZCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJlZGl0b3ItaHVkIik7CiAgY29uc3QgcHJldiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwcmV2aWV3LWRva3VtZW4iKTsKICBpZihwcmV2LnN0eWxlLmRpc3BsYXkgPT09ICJibG9jayIpewogICAgY29uc3Qga29zb25nID0gKHByZXYuaW5uZXJUZXh0Lm1hdGNoKC9cLns0LH0vZykgfHwgbmV3IEFycmF5KCkpLmxlbmd0aDsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjbnQtZmFzdCIpLnRleHRDb250ZW50ID0gMTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjbnQtbG9naWMiKS50ZXh0Q29udGVudCA9IGtvc29uZyA+IDAgPyAxIDogMDsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjbnQtdG90YWwiKS50ZXh0Q29udGVudCA9IDE7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgibG9nLWtlcHV0dXNhbiIpLnRleHRDb250ZW50ID0ga29zb25nID4gMCA/ICLimqAgQXVkaXQgRG9rdW1lbjogRGl0ZW11a2FuICIgKyBrb3NvbmcgKyAiIGtvbG9tIHRpdGlrLXRpdGlrL05JUCB5YW5nIGJlbHVtIHRlcmlzaSBsZW5na2FwLiIgOiAi4pyUIEF1ZGl0IERva3VtZW4gU2VsZXNhaTogU2VsdXJ1aCBrb2xvbSB0YWJlbCB0ZXJpc2kgbGVuZ2thcC4iOwogICAgYmljYXJhKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJsb2cta2VwdXR1c2FuIikudGV4dENvbnRlbnQpOwogICAgcmV0dXJuOwogIH0KICBsZXQgdHh0ID0gZWQudmFsdWU7CiAgaWYoIXR4dC50cmltKCkpIHJldHVybiBhbGVydCgiQnVrYSBmaWxlIGF0YXUgdGVtcGVsa2FuIGtvZGUgdGVybGViaWggZGFodWx1ISIpOwogIGNvbnN0IGxpbmVzID0gdHh0LnNwbGl0KCJcbiIpOwogIGxldCBmYXN0ID0gMCwgbG9naWMgPSAwLCBoZWF2eSA9IDAsIGZ1bmNzID0gMDsKICBsaW5lcy5mb3JFYWNoKGxuID0+IHsKICAgIGlmKGxuLmluY2x1ZGVzKCJkZWYgIikgfHwgbG4uaW5jbHVkZXMoImZ1bmN0aW9uICIpKSBmdW5jcysrOwogICAgaWYobG4uaW5jbHVkZXMoImV4Y2VwdDoiKSB8fCBsbi5pbmNsdWRlcygiZXZhbCgiKSkgaGVhdnkrKzsKICAgIGVsc2UgaWYobG4uaW5jbHVkZXMoImlmICIpIHx8IGxuLmluY2x1ZGVzKCJmb3IgIikpIGxvZ2ljKys7CiAgICBlbHNlIGlmKGxuLnRyaW0oKSkgZmFzdCsrOwogIH0pOwogIGVkLnZhbHVlID0gdHh0LnJlcGxhY2UoL1x0L2csICIgICAgIik7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImNudC1mYXN0IikudGV4dENvbnRlbnQgPSBmYXN0OwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjbnQtbG9naWMiKS50ZXh0Q29udGVudCA9IGxvZ2ljOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjbnQtaGVhdnkiKS50ZXh0Q29udGVudCA9IGhlYXZ5OwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjbnQtZnVuZ3NpIikudGV4dENvbnRlbnQgPSBmdW5jcyArICIgZnVuZ3NpIjsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiY250LXRvdGFsIikudGV4dENvbnRlbnQgPSBmYXN0ICsgbG9naWMgKyBoZWF2eTsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiYmFyLWZhc3QiKS50ZXh0Q29udGVudCA9IGZhc3Q7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImJhci1sb2dpYyIpLnRleHRDb250ZW50ID0gbG9naWM7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImJhci1oZWF2eSIpLnRleHRDb250ZW50ID0gaGVhdnk7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImNudC10b2tlbiIpLnRleHRDb250ZW50ID0gdHh0LnNwbGl0KC9ccysvKS5sZW5ndGg7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInN0YXR1cy1wcmVkYXRvciIpLnRleHRDb250ZW50ID0gIkF1ZGl0IFNlbGVzYWkiOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJsb2cta2VwdXR1c2FuIikudGV4dENvbnRlbnQgPSAi4pyUIFBlbWluZGFpYW4gQVNUIHNlbGVzYWk6ICIgKyBsaW5lcy5sZW5ndGggKyAiIGJhcmlzICgiICsgZnVuY3MgKyAiIGZ1bmdzaSkgZGlhbmFsaXNpcy4iOwogIGJpY2FyYSgiUGVtaW5kYWlhbiBzZWxlc2FpLiAiICsgZnVuY3MgKyAiIGZ1bmdzaSBkaWFuYWxpc2lzLiIpOwp9CgpmdW5jdGlvbiBzaW1wYW5IYXNpbEh1ZCgpewogIGNvbnN0IHR4dCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJlZGl0b3ItaHVkIikudmFsdWU7CiAgaWYoIXR4dC50cmltKCkpIHJldHVybiBhbGVydCgiVGlkYWsgYWRhIGtvZGUgZGkgZWRpdG9yIHVudHVrIGRpc2ltcGFuLiIpOwogIGNvbnN0IGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJhIik7CiAgYS5ocmVmID0gVVJMLmNyZWF0ZU9iamVjdFVSTChuZXcgQmxvYihbdHh0XSwge3R5cGU6InRleHQvcGxhaW47Y2hhcnNldD11dGYtOCJ9KSk7CiAgYS5kb3dubG9hZCA9ICJmaXhlZF8iICsgbmFtYUZpbGVTZWthcmFuZzsKICBhLmNsaWNrKCk7Cn0KCmZ1bmN0aW9uIGtpcmltQ2hhdCgpewogIGNvbnN0IGlucCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjaGF0LWlucCIpOwogIGNvbnN0IGxvZyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJjaGF0LWxvZyIpOwogIGNvbnN0IHEgPSBpbnAudmFsdWUudHJpbSgpOyBpZighcSkgcmV0dXJuOwogIGlucC52YWx1ZSA9ICIiOwogIGxvZy5pbm5lckhUTUwgKz0gJzxkaXYgc3R5bGU9Im1hcmdpbi1ib3R0b206NnB4O2NvbG9yOiMzOGJkZjg7Ij48Yj5BbmRhOjwvYj4gJyArIHEgKyAnPC9kaXY+JzsKICBjb25zdCBqSHAgPSAoZGJDbG91ZC5oYWJpc19wYWthaSB8fCBuZXcgQXJyYXkoKSkubGVuZ3RoLCBqQXQgPSAoZGJDbG91ZC5hc2V0X3RldGFwIHx8IG5ldyBBcnJheSgpKS5sZW5ndGgsIGpScyA9IChkYkNsb3VkLmFzZXRfcnVzYWsgfHwgbmV3IEFycmF5KCkpLmxlbmd0aDsKICBsZXQgYW5zID0gIlN0YXR1cyBTaXN0ZW0gVGVycGFkdSBQdXNrZXNtYXMgS2FqYW5nOiAiICsgakhwICsgIiBCYXJhbmcgSGFiaXMgUGFrYWksICIgKyBqQXQgKyAiIEFzZXQgVGV0YXAsIGRhbiAiICsgalJzICsgIiBCYXJhbmcgUnVzYWsgdGVyY2F0YXQgZGkgQ2xvdWQgR2l0SHViLiI7CiAgbG9nLmlubmVySFRNTCArPSAnPGRpdiBzdHlsZT0ibWFyZ2luLWJvdHRvbTo4cHg7Y29sb3I6IzEwYjk4MTsiPjxiPkZhanVtIEFJOjwvYj4gJyArIGFucyArICc8L2Rpdj4nOwogIGxvZy5zY3JvbGxUb3AgPSBsb2cuc2Nyb2xsSGVpZ2h0OwogIGJpY2FyYShhbnMpOwp9CgpmdW5jdGlvbiBnZXRUb2tlbigpeyByZXR1cm4gKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCJnaF90b2tlbl9rYWphbmciKSB8fCAiIikudHJpbSgpOyB9CmFzeW5jIGZ1bmN0aW9uIGF0dXJUb2tlbigpewogIGNvbnN0IHQgPSBwcm9tcHQoIlRlbXBlbGthbiBUb2tlbiBHaXRIdWIgKGdocF8uLi4pIEFuZGE6IiwgZ2V0VG9rZW4oKSk7CiAgaWYodCA9PT0gbnVsbCkgcmV0dXJuOwogIGxvY2FsU3RvcmFnZS5zZXRJdGVtKCJnaF90b2tlbl9rYWphbmciLCB0LnRyaW0oKSk7CiAgbXVhdFNlbXVhRGF0YSgpOwp9Cgphc3luYyBmdW5jdGlvbiBidWthS2FtZXJhV2ViKCl7CiAgdHJ5IHsKICAgIHN0cmVhbU9iaiA9IGF3YWl0IG5hdmlnYXRvci5tZWRpYURldmljZXMuZ2V0VXNlck1lZGlhKHt2aWRlbzp7ZmFjaW5nTW9kZToiZW52aXJvbm1lbnQifX0pOwogICAgY29uc3QgdiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJ2aWRLYW1lcmEiKTsKICAgIHYuc3JjT2JqZWN0ID0gc3RyZWFtT2JqOyB2LnN0eWxlLmRpc3BsYXkgPSAiYmxvY2siOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInByZXZGb3RvIikuc3R5bGUuZGlzcGxheSA9ICJub25lIjsKICB9IGNhdGNoKGUpeyBhbGVydCgiSXppbiBrYW1lcmEgZGl0b2xhazogIiArIGUubWVzc2FnZSk7IH0KfQoKZnVuY3Rpb24gamVwcmV0Rm90b1dlYigpewogIGNvbnN0IHYgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgidmlkS2FtZXJhIik7CiAgaWYoIXYuc3JjT2JqZWN0KSByZXR1cm4gYWxlcnQoIktsaWsgQnVrYSBLYW1lcmEgZHVsdSEiKTsKICBjb25zdCBjID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgiY2FudmFzIik7CiAgYy53aWR0aCA9IDY0MDsgYy5oZWlnaHQgPSBNYXRoLnJvdW5kKHYudmlkZW9IZWlnaHQgKiAoNjQwIC8gKHYudmlkZW9XaWR0aCB8fCA2NDApKSk7CiAgYy5nZXRDb250ZXh0KCIyZCIpLmRyYXdJbWFnZSh2LCAwLCAwLCBjLndpZHRoLCBjLmhlaWdodCk7CiAgZm90b0Jhc2U2NCA9IGMudG9EYXRhVVJMKCJpbWFnZS9qcGVnIiwgMC43KTsKICBjb25zdCBpbWcgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicHJldkZvdG8iKTsKICBpbWcuc3JjID0gZm90b0Jhc2U2NDsgaW1nLnN0eWxlLmRpc3BsYXkgPSAiYmxvY2siOwogIHYuc3R5bGUuZGlzcGxheSA9ICJub25lIjsKICBpZihzdHJlYW1PYmopIHN0cmVhbU9iai5nZXRUcmFja3MoKS5mb3JFYWNoKHQgPT4gdC5zdG9wKCkpOwp9Cgphc3luYyBmdW5jdGlvbiBtdWF0U2VtdWFEYXRhKCl7CiAgY29uc3QgdG9rID0gZ2V0VG9rZW4oKTsKICBjb25zdCBoZWFkZXJzID0gdG9rID8geyJBdXRob3JpemF0aW9uIjoiQmVhcmVyICIgKyB0b2ssICJBY2NlcHQiOiJhcHBsaWNhdGlvbi92bmQuZ2l0aHViLnYzK2pzb24ifSA6IHsiQWNjZXB0IjoiYXBwbGljYXRpb24vdm5kLmdpdGh1Yi52Mytqc29uIn07CiAgdHJ5IHsKICAgIGNvbnN0IHIgPSBhd2FpdCBmZXRjaChBUElfQkFTRSArICJiYWNrdXBfZGF0YS9kcmFmX3BlbmdlbHVhcmFuLmpzb24/dD0iICsgRGF0ZS5ub3coKSwge2hlYWRlcnN9KTsKICAgIGlmKHIub2spewogICAgICBjb25zdCBtZXRhID0gYXdhaXQgci5qc29uKCk7CiAgICAgIHNoYURiID0gbWV0YS5zaGE7CiAgICAgIGNvbnN0IGJpbiA9IGF0b2IobWV0YS5jb250ZW50LnJlcGxhY2UoL1xzL2csICIiKSk7CiAgICAgIGNvbnN0IHU4ID0gbmV3IFVpbnQ4QXJyYXkoYmluLmxlbmd0aCk7CiAgICAgIGZvcihsZXQgaT0wO2k8YmluLmxlbmd0aDtpKyspIHU4W2ldID0gYmluLmNoYXJDb2RlQXQoaSk7CiAgICAgIGRiQ2xvdWQgPSBKU09OLnBhcnNlKG5ldyBUZXh0RGVjb2RlcigidXRmLTgiKS5kZWNvZGUodTgpKTsKICAgIH0gZWxzZSB7CiAgICAgIGNvbnN0IHJzID0gYXdhaXQgZmV0Y2goImJhY2t1cF9kYXRhL2RyYWZfcGVuZ2VsdWFyYW4uanNvbj90PSIgKyBEYXRlLm5vdygpKTsKICAgICAgaWYocnMub2spIGRiQ2xvdWQgPSBhd2FpdCBycy5qc29uKCk7CiAgICB9CiAgICBkYkNsb3VkLmhhYmlzX3Bha2FpID0gZGJDbG91ZC5oYWJpc19wYWthaSB8fCBuZXcgQXJyYXkoKTsKICAgIGRiQ2xvdWQuYXNldF90ZXRhcCA9IGRiQ2xvdWQuYXNldF90ZXRhcCB8fCBuZXcgQXJyYXkoKTsKICAgIGRiQ2xvdWQuYXNldF9ydXNhayA9IGRiQ2xvdWQuYXNldF9ydXNhayB8fCBuZXcgQXJyYXkoKTsKCiAgICBpZih0b2spewogICAgICBjb25zdCByQW50cmUgPSBhd2FpdCBmZXRjaChBUElfQkFTRSArICJkYXRhX21hc3VrP3Q9IiArIERhdGUubm93KCksIHtoZWFkZXJzfSk7CiAgICAgIGlmKHJBbnRyZS5vayl7CiAgICAgICAgY29uc3QgbGlzdCA9IGF3YWl0IHJBbnRyZS5qc29uKCk7CiAgICAgICAgaWYoQXJyYXkuaXNBcnJheShsaXN0KSAmJiBsaXN0Lmxlbmd0aCA+IDApewogICAgICAgICAgZm9yKGNvbnN0IGl0IG9mIGxpc3QpewogICAgICAgICAgICBpZighaXQubmFtZS5lbmRzV2l0aCgiLmpzb24iKSkgY29udGludWU7CiAgICAgICAgICAgIGNvbnN0IHJtID0gYXdhaXQgZmV0Y2goaXQudXJsLCB7aGVhZGVyc30pOwogICAgICAgICAgICBjb25zdCBtSXQgPSBhd2FpdCBybS5qc29uKCk7CiAgICAgICAgICAgIGNvbnN0IGIyID0gYXRvYihtSXQuY29udGVudC5yZXBsYWNlKC9ccy9nLCAiIikpOwogICAgICAgICAgICBjb25zdCB1MiA9IG5ldyBVaW50OEFycmF5KGIyLmxlbmd0aCk7CiAgICAgICAgICAgIGZvcihsZXQgaj0wO2o8YjIubGVuZ3RoO2orKykgdTJbal0gPSBiMi5jaGFyQ29kZUF0KGopOwogICAgICAgICAgICBjb25zdCByYXcgPSBKU09OLnBhcnNlKG5ldyBUZXh0RGVjb2RlcigidXRmLTgiKS5kZWNvZGUodTIpKTsKICAgICAgICAgICAgY29uc3Qga2F0ID0gWyJoYWJpc19wYWthaSIsImFzZXRfdGV0YXAiLCJhc2V0X3J1c2FrIl0uaW5jbHVkZXMocmF3LmthdGVnb3JpKSA/IHJhdy5rYXRlZ29yaSA6ICJoYWJpc19wYWthaSI7CiAgICAgICAgICAgIGRiQ2xvdWRba2F0XS5wdXNoKHsKICAgICAgICAgICAgICBpZDogU3RyaW5nKERhdGUubm93KCkpLAogICAgICAgICAgICAgIHRhbmdnYWw6IG5ldyBEYXRlKCkudG9Mb2NhbGVTdHJpbmcoImlkLUlEIiksCiAgICAgICAgICAgICAgbmFtYTogcmF3Lm5hbWEgfHwgIk9iamVrIEthbWVyYSIsCiAgICAgICAgICAgICAgdWt1cmFuOiAiVGluZ2dpIMKxMjAgY20gw5cgTGViYXIgwrExNSBjbSAoU2VkYW5nKSIsCiAgICAgICAgICAgICAganVtbGFoOiByYXcuanVtbGFoIHx8ICIxIiwKICAgICAgICAgICAgICBzYXR1YW46IHJhdy5zYXR1YW4gfHwgIlVuaXQiLAogICAgICAgICAgICAgIHBlbmdhbWJpbDogcmF3LnBlbmdhbWJpbCB8fCAiLSIsCiAgICAgICAgICAgICAgZm90b19iNjQ6IHJhdy5mb3RvIHx8ICIiCiAgICAgICAgICAgIH0pOwogICAgICAgICAgICBhd2FpdCBmZXRjaChpdC51cmwsIHttZXRob2Q6IkRFTEVURSIsIGhlYWRlcnM6ey4uLmhlYWRlcnMsIkNvbnRlbnQtVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24ifSwgYm9keTpKU09OLnN0cmluZ2lmeSh7bWVzc2FnZToiU3luYyBDbG91ZCIsIHNoYTppdC5zaGF9KX0pOwogICAgICAgICAgfQogICAgICAgICAgYXdhaXQgc2ltcGFuRGF0YWJhc2VDbG91ZCgpOwogICAgICAgIH0KICAgICAgfQogICAgfQogIH0gY2F0Y2goZSl7fQogIHJlbmRlclNlbXVhVGFiZWwoKTsKfQoKYXN5bmMgZnVuY3Rpb24gc2ltcGFuRGF0YWJhc2VDbG91ZCgpewogIGNvbnN0IHRvayA9IGdldFRva2VuKCk7CiAgaWYoIXRvaykgcmV0dXJuIGFsZXJ0KCJLbGlrICdUb2tlbiBDbG91ZCcgZGkgcG9qb2sga2FuYW4gYXRhcyB1bnR1ayBtZW5lbXBlbGthbiBUb2tlbiBHaXRIdWIgQW5kYSEiKTsKICBjb25zdCB1OCA9IG5ldyBUZXh0RW5jb2RlcigpLmVuY29kZShKU09OLnN0cmluZ2lmeShkYkNsb3VkLCBudWxsLCAyKSk7CiAgbGV0IGJpbiA9ICIiOwogIGZvcihsZXQgaT0wO2k8dTgubGVuZ3RoO2krKykgYmluICs9IFN0cmluZy5mcm9tQ2hhckNvZGUodThbaV0pOwogIGNvbnN0IGJvZHkgPSB7bWVzc2FnZToiVXBkYXRlIGRhdGFiYXNlIGFzZXQiLCBjb250ZW50OmJ0b2EoYmluKX07CiAgaWYoc2hhRGIpIGJvZHkuc2hhID0gc2hhRGI7CiAgY29uc3QgciA9IGF3YWl0IGZldGNoKEFQSV9CQVNFICsgImJhY2t1cF9kYXRhL2RyYWZfcGVuZ2VsdWFyYW4uanNvbiIsIHsKICAgIG1ldGhvZDoiUFVUIiwKICAgIGhlYWRlcnM6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyICIgKyB0b2ssICJBY2NlcHQiOiJhcHBsaWNhdGlvbi92bmQuZ2l0aHViLnYzK2pzb24iLCAiQ29udGVudC1UeXBlIjoiYXBwbGljYXRpb24vanNvbiJ9LAogICAgYm9keTpKU09OLnN0cmluZ2lmeShib2R5KQogIH0pOwogIGlmKHIub2speyBjb25zdCByZXMgPSBhd2FpdCByLmpzb24oKTsgc2hhRGIgPSByZXMuY29udGVudC5zaGE7IH0KfQoKYXN5bmMgZnVuY3Rpb24ga2lyaW1EYXRhQ2xvdWQoKXsKICBjb25zdCBuYW1hID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoIm5hbWEiKS52YWx1ZS50cmltKCk7CiAgY29uc3QgcGVuZ2FtYmlsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInBlbmdhbWJpbCIpLnZhbHVlLnRyaW0oKTsKICBpZighbmFtYSB8fCAhcGVuZ2FtYmlsKSByZXR1cm4gYWxlcnQoIk5hbWEgYmFyYW5nIGRhbiBuYW1hIHBlZ2F3YWkgd2FqaWIgZGlpc2khIik7CiAgY29uc3Qga2F0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImthdCIpLnZhbHVlOwogIGRiQ2xvdWRba2F0XS5wdXNoKHsKICAgIGlkOiBTdHJpbmcoRGF0ZS5ub3coKSksCiAgICB0YW5nZ2FsOiBuZXcgRGF0ZSgpLnRvTG9jYWxlU3RyaW5nKCJpZC1JRCIpLAogICAgbmFtYTogbmFtYSwKICAgIHVrdXJhbjogZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInVrdXJhbiIpLnZhbHVlLnRyaW0oKSB8fCAiLSIsCiAgICBqdW1sYWg6IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJqbWwiKS52YWx1ZS50cmltKCkgfHwgIjEiLAogICAgc2F0dWFuOiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgic2F0IikudmFsdWUudHJpbSgpIHx8ICJVbml0IiwKICAgIHBlbmdhbWJpbDogcGVuZ2FtYmlsLAogICAgZm90b19iNjQ6IGZvdG9CYXNlNjQKICB9KTsKICBhd2FpdCBzaW1wYW5EYXRhYmFzZUNsb3VkKCk7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoIm5hbWEiKS52YWx1ZSA9ICIiOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwZW5nYW1iaWwiKS52YWx1ZSA9ICIiOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwcmV2Rm90byIpLnN0eWxlLmRpc3BsYXkgPSAibm9uZSI7CiAgZm90b0Jhc2U2NCA9ICIiOwogIHJlbmRlclNlbXVhVGFiZWwoKTsKICBhbGVydCgiRGF0YSB0ZXJzaW1wYW4gZGkgQ2xvdWQgR2l0SHViISIpOwp9CgpmdW5jdGlvbiByZW5kZXJUYWJlbChpZFRiLCBrYXQsIGFycil7CiAgY29uc3QgdGIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZFRiKTsKICBpZighYXJyIHx8IGFyci5sZW5ndGggPT09IDApewogICAgdGIuaW5uZXJIVE1MID0gJzx0cj48dGQgY29sc3Bhbj0iOCIgc3R5bGU9InRleHQtYWxpZ246Y2VudGVyO2NvbG9yOiM5NGEzYjg7Ij5CZWx1bSBhZGEgZGF0YSB0ZXJjYXRhdC48L3RkPjwvdHI+JzsKICAgIHJldHVybjsKICB9CiAgdGIuaW5uZXJIVE1MID0gYXJyLm1hcCgoaXQsIGkpID0+IHsKICAgIGxldCBzcmNJbWcgPSBpdC5mb3RvX2I2NCB8fCAiIjsKICAgIGlmKCFzcmNJbWcgJiYgaXQuZm90bykgc3JjSW1nID0gImJhY2t1cF9kYXRhL0ZvdG8vIiArIGl0LmZvdG8ucmVwbGFjZSgvXi4qW1xcL10vLCAiIik7CiAgICBjb25zdCBpbWdIdG1sID0gc3JjSW1nID8gJzxhIGhyZWY9IicgKyBzcmNJbWcgKyAnIiB0YXJnZXQ9Il9ibGFuayI+PGltZyBzcmM9IicgKyBzcmNJbWcgKyAnIiBzdHlsZT0id2lkdGg6NTRweDtoZWlnaHQ6NTRweDtvYmplY3QtZml0OmNvdmVyO2JvcmRlci1yYWRpdXM6NnB4O2JvcmRlcjoxcHggc29saWQgIzM4YmRmODsiLz48L2E+JyA6ICctJzsKICAgIHJldHVybiAnPHRyPicgKwogICAgICAnPHRkPicgKyAoaSsxKSArICc8L3RkPicgKwogICAgICAnPHRkIHN0eWxlPSJjb2xvcjojZmJiZjI0O2ZvbnQtc2l6ZToxMXB4OyI+JyArIChpdC50YW5nZ2FsIHx8ICctJykgKyAnPC90ZD4nICsKICAgICAgJzx0ZD48Yj4nICsgaXQubmFtYSArICc8L2I+PC90ZD4nICsKICAgICAgJzx0ZCBzdHlsZT0iY29sb3I6IzM4YmRmODtmb250LXNpemU6MTFweDsiPicgKyAoaXQudWt1cmFuIHx8ICctJykgKyAnPC90ZD4nICsKICAgICAgJzx0ZD4nICsgaXQuanVtbGFoICsgJyAnICsgaXQuc2F0dWFuICsgJzwvdGQ+JyArCiAgICAgICc8dGQ+PHNwYW4gY2xhc3M9ImJhZGdlIj4nICsgaXQucGVuZ2FtYmlsICsgJzwvc3Bhbj48L3RkPicgKwogICAgICAnPHRkPicgKyBpbWdIdG1sICsgJzwvdGQ+JyArCiAgICAgICc8dGQgc3R5bGU9IndoaXRlLXNwYWNlOm5vd3JhcDsiPicgKwogICAgICAgICc8YnV0dG9uIGNsYXNzPSJidG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiMwMjg0Yzc7Y29sb3I6I2ZmZjtwYWRkaW5nOjRweCA4cHg7Zm9udC1zaXplOjExcHg7bWFyZ2luLXJpZ2h0OjRweDsiIG9uY2xpY2s9ImVkaXRJdGVtKFwnJyArIGthdCArICdcJywnICsgaSArICcpIj5FZGl0PC9idXR0b24+JyArCiAgICAgICAgJzxidXR0b24gY2xhc3M9ImJ0biIgc3R5bGU9ImJhY2tncm91bmQ6I2VmNDQ0NDtjb2xvcjojZmZmO3BhZGRpbmc6NHB4IDhweDtmb250LXNpemU6MTFweDsiIG9uY2xpY2s9ImhhcHVzSXRlbShcJycgKyBrYXQgKyAnXCcsJyArIGkgKyAnKSI+SGFwdXM8L2J1dHRvbj4nICsKICAgICAgJzwvdGQ+PC90cj4nOwogIH0pLmpvaW4oIiIpOwp9CgpmdW5jdGlvbiByZW5kZXJTZW11YVRhYmVsKCl7CiAgcmVuZGVyVGFiZWwoInRiLWhhYmlzIiwgImhhYmlzX3Bha2FpIiwgZGJDbG91ZC5oYWJpc19wYWthaSk7CiAgcmVuZGVyVGFiZWwoInRiLXRldGFwIiwgImFzZXRfdGV0YXAiLCBkYkNsb3VkLmFzZXRfdGV0YXApOwogIHJlbmRlclRhYmVsKCJ0Yi1ydXNhayIsICJhc2V0X3J1c2FrIiwgZGJDbG91ZC5hc2V0X3J1c2FrKTsKfQoKYXN5bmMgZnVuY3Rpb24gZWRpdEl0ZW0oa2F0LCBpZHgpewogIGNvbnN0IGl0ID0gZGJDbG91ZFtrYXRdW2lkeF07CiAgY29uc3QgbiA9IHByb21wdCgiRWRpdCBOYW1hIEJhcmFuZzoiLCBpdC5uYW1hKTsgaWYobiA9PT0gbnVsbCkgcmV0dXJuOwogIGNvbnN0IHUgPSBwcm9tcHQoIkVkaXQgVWt1cmFuOiIsIGl0LnVrdXJhbiB8fCAiIik7IGlmKHUgPT09IG51bGwpIHJldHVybjsKICBjb25zdCBqID0gcHJvbXB0KCJFZGl0IEp1bWxhaDoiLCBpdC5qdW1sYWgpOyBpZihqID09PSBudWxsKSByZXR1cm47CiAgY29uc3QgcCA9IHByb21wdCgiRWRpdCBOYW1hIFBlZ2F3YWk6IiwgaXQucGVuZ2FtYmlsKTsgaWYocCA9PT0gbnVsbCkgcmV0dXJuOwogIGl0Lm5hbWEgPSBuOyBpdC51a3VyYW4gPSB1OyBpdC5qdW1sYWggPSBqOyBpdC5wZW5nYW1iaWwgPSBwOwogIGF3YWl0IHNpbXBhbkRhdGFiYXNlQ2xvdWQoKTsgcmVuZGVyU2VtdWFUYWJlbCgpOwp9Cgphc3luYyBmdW5jdGlvbiBoYXB1c0l0ZW0oa2F0LCBpZHgpewogIGlmKCFjb25maXJtKCJIYXB1cyBkYXRhIGluaT8iKSkgcmV0dXJuOwogIGRiQ2xvdWRba2F0XS5zcGxpY2UoaWR4LCAxKTsKICBhd2FpdCBzaW1wYW5EYXRhYmFzZUNsb3VkKCk7IHJlbmRlclNlbXVhVGFiZWwoKTsKfQoKZnVuY3Rpb24gdW5kdWhFeGNlbChrYXQpewogIGNvbnN0IGFyciA9IGRiQ2xvdWRba2F0XSB8fCBuZXcgQXJyYXkoKTsKICBsZXQgY3N2ID0gIk5vLFRhbmdnYWwgJiBKYW0sSmVuaXMgJiBOYW1hIE9iamVrLFVrdXJhbixKdW1sYWgsU2F0dWFuLFBlZ2F3YWlcbiI7CiAgYXJyLmZvckVhY2goKGl0LCBpKSA9PiB7IGNzdiArPSAoaSsxKSArICcsIicgKyBpdC50YW5nZ2FsICsgJyIsIicgKyBpdC5uYW1hICsgJyIsIicgKyBpdC51a3VyYW4gKyAnIiwnICsgaXQuanVtbGFoICsgJywiJyArIGl0LnNhdHVhbiArICciLCInICsgaXQucGVuZ2FtYmlsICsgJyJcbic7IH0pOwogIGNvbnN0IGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJhIik7IGEuaHJlZiA9IFVSTC5jcmVhdGVPYmplY3RVUkwobmV3IEJsb2IoW2Nzdl0sIHt0eXBlOiJ0ZXh0L2NzdjtjaGFyc2V0PXV0Zi04OyJ9KSk7IGEuZG93bmxvYWQgPSAiQnVrdGlfIiArIGthdCArICIuY3N2IjsgYS5jbGljaygpOwp9CgpmdW5jdGlvbiB1bmR1aFdvcmQoa2F0KXsKICBjb25zdCBhcnIgPSBkYkNsb3VkW2thdF0gfHwgbmV3IEFycmF5KCk7CiAgbGV0IGggPSAnPGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48Ym9keT48aDMgc3R5bGU9InRleHQtYWxpZ246Y2VudGVyOyI+UEVNRVJJTlRBSCBLQUJVUEFURU4gQlVMVUtVTUJBIC0gRElOQVMgS0VTRUhBVEFOPGJyPkJMVUQgVVBUIFBVU0tFU01BUyBLQUpBTkc8YnI+QlVLVEkgUEVOR0VMVUFSQU4gKCcgKyBrYXQudG9VcHBlckNhc2UoKSArICcpPC9oMz48dGFibGUgYm9yZGVyPSIxIiBjZWxsc3BhY2luZz0iMCIgY2VsbHBhZGRpbmc9IjYiIHdpZHRoPSIxMDAlIj48dHI+PHRoPk5vPC90aD48dGg+VGFuZ2dhbCAmIEphbTwvdGg+PHRoPkplbmlzICYgTmFtYSBPYmplazwvdGg+PHRoPlVrdXJhbjwvdGg+PHRoPkp1bWxhaDwvdGg+PHRoPlBlZ2F3YWk8L3RoPjwvdHI+JzsKICBhcnIuZm9yRWFjaCgoaXQsIGkpID0+IHsgaCArPSAnPHRyPjx0ZD4nICsgKGkrMSkgKyAnPC90ZD48dGQ+JyArIGl0LnRhbmdnYWwgKyAnPC90ZD48dGQ+JyArIGl0Lm5hbWEgKyAnPC90ZD48dGQ+JyArIGl0LnVrdXJhbiArICc8L3RkPjx0ZD4nICsgaXQuanVtbGFoICsgJyAnICsgaXQuc2F0dWFuICsgJzwvdGQ+PHRkPicgKyBpdC5wZW5nYW1iaWwgKyAnPC90ZD48L3RyPic7IH0pOwogIGggKz0gJzwvdGFibGU+PC9ib2R5PjwvaHRtbD4nOwogIGNvbnN0IGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJhIik7IGEuaHJlZiA9IFVSTC5jcmVhdGVPYmplY3RVUkwobmV3IEJsb2IoW2hdLCB7dHlwZToiYXBwbGljYXRpb24vbXN3b3JkIn0pKTsgYS5kb3dubG9hZCA9ICJCdWt0aV8iICsga2F0ICsgIi5kb2MiOyBhLmNsaWNrKCk7Cn0KCihmdW5jdGlvbigpewogIGNvbnN0IGMgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiYmctcGFydGlrZWwiKSwgY3R4ID0gYy5nZXRDb250ZXh0KCIyZCIpOwogIGxldCB3ID0gYy53aWR0aCA9IHdpbmRvdy5pbm5lcldpZHRoLCBoID0gYy5oZWlnaHQgPSB3aW5kb3cuaW5uZXJIZWlnaHQ7CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoInJlc2l6ZSIsICgpID0+IHsgdyA9IGMud2lkdGggPSB3aW5kb3cuaW5uZXJXaWR0aDsgaCA9IGMuaGVpZ2h0ID0gd2luZG93LmlubmVySGVpZ2h0OyB9KTsKICBjb25zdCBwdHMgPSBBcnJheS5mcm9tKHtsZW5ndGg6IDU1fSwgKCkgPT4gKHt4Ok1hdGgucmFuZG9tKCkqdywgeTpNYXRoLnJhbmRvbSgpKmgsIHZ4OihNYXRoLnJhbmRvbSgpLTAuNSkqMC42LCB2eTooTWF0aC5yYW5kb20oKS0wLjUpKjAuNn0pKTsKICBmdW5jdGlvbiBkcmF3KCl7CiAgICBjdHguY2xlYXJSZWN0KDAsMCx3LGgpOwogICAgZm9yKGxldCBpPTA7aTxwdHMubGVuZ3RoO2krKyl7CiAgICAgIGxldCBwID0gcHRzW2ldOyBwLnggKz0gcC52eDsgcC55ICs9IHAudnk7CiAgICAgIGlmKHAueDwwfHxwLng+dykgcC52eCo9LTE7IGlmKHAueTwwfHxwLnk+aCkgcC52eSo9LTE7CiAgICAgIGN0eC5maWxsU3R5bGU9InJnYmEoNTYsMTg5LDI0OCwwLjY1KSI7IGN0eC5iZWdpblBhdGgoKTsgY3R4LmFyYyhwLngscC55LDEuOCwwLE1hdGguUEkqMik7IGN0eC5maWxsKCk7CiAgICAgIGZvcihsZXQgaj1pKzE7ajxwdHMubGVuZ3RoO2orKyl7CiAgICAgICAgbGV0IHEgPSBwdHNbal0sIGQgPSBNYXRoLmh5cG90KHAueC1xLngsIHAueS1xLnkpOwogICAgICAgIGlmKGQ8MTMwKXsgY3R4LnN0cm9rZVN0eWxlPSJyZ2JhKDU2LDE4OSwyNDgsIiArICgwLjIqKDEtZC8xMzApKSArICIpIjsgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKHAueCxwLnkpOyBjdHgubGluZVRvKHEueCxxLnkpOyBjdHguc3Ryb2tlKCk7IH0KICAgICAgfQogICAgfQogICAgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKGRyYXcpOwogIH0KICBkcmF3KCk7Cn0pKCk7CgptdWF0U2VtdWFEYXRhKCk7CnNldEludGVydmFsKG11YXRTZW11YURhdGEsIDUwMDApOwo8L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+";
+function bukaLayarAset(){
+  const ov = document.getElementById("overlay-aset-cloud");
+  const fr = document.getElementById("frame-aset-cloud");
+  if(!fr.srcdoc){
+    const bin = atob(_htmlAsetB64);
+    const u8 = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+    let docStr = new TextDecoder("utf-8").decode(u8);
+    docStr = docStr.replace(/onclick="gantiLayarUtama\(\)"/g, 'onclick="parent.tutupLayarAset()"');
+    fr.srcdoc = docStr;
+  }
+  ov.style.display = "block";
+}
+function tutupLayarAset(){
+  document.getElementById("overlay-aset-cloud").style.display = "none";
+}
+</script>
+</body></html>
