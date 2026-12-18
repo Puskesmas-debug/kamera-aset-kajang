@@ -49,8 +49,8 @@
   .dot-matrix { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-top: 4px; }
   .token-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(16, 185, 129, 0.25); }
 </style>
-<script src="https://jsdelivr.net"></script>
-<script src="https://jsdelivr.net"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -868,23 +868,33 @@ function tutupLayarAset(){
 
 <input type="file" id="native-picker-hud" accept=".py,.js,.html,.txt,.json,.xls,.xlsx,.csv,.doc,.docx" style="display:none;" onchange="prosesFileTerpilih(this)"/>
 
-<div id="preview-dok-overlay" style="display:none;position:fixed;top:92px;left:18px;right:245px;bottom:145px;background:rgba(2,8,19,0.90);backdrop-filter:blur(8px);border:1px solid #38bdf8;border-radius:8px;padding:14px;overflow:auto;z-index:70;color:#f8fafc;font-family:'Segoe UI',sans-serif;font-size:12.5px;">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+
+<div id="preview-dok-overlay" style="display:none;position:fixed;top:92px;left:18px;right:245px;bottom:145px;background:rgba(2,8,19,0.58);backdrop-filter:blur(4px);border:1px solid #38bdf8;border-radius:8px;padding:14px;overflow:auto;z-index:70;color:#f8fafc;font-family:'Segoe UI',sans-serif;font-size:12.5px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(56,189,248,0.3);padding-bottom:8px;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
     <b id="judul-dok-hud" style="color:#38bdf8;">📄 PRATINJAU & SALIN DOKUMEN</b>
     <div style="display:flex;gap:6px;">
-      <button onclick="salinIsiDokumen()" style="background:#10b981;color:#020617;border:none;padding:5px 11px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">📋 Salin Semua Teks</button>
-      <button onclick="document.getElementById('preview-dok-overlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">✖ Tutup</button>
+      <button onclick="salinIsiDokumen()" style="background:#10b981;color:#020617;border:none;padding:5px 12px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">📋 Salin Semua Teks</button>
+      <button onclick="document.getElementById('preview-dok-overlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;">✖ Tutup Pratinjau</button>
     </div>
   </div>
   <div id="isi-dok-hud"></div>
 </div>
 <script>
+document.addEventListener("click", function(e){
+  const btn = e.target && e.target.closest("button");
+  if(btn && btn.textContent.includes("Buka File")){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    document.getElementById("native-picker-hud").click();
+  }
+}, true);
+
 function salinIsiDokumen(){
   const el = document.getElementById("isi-dok-hud");
   const teks = el.innerText || el.textContent || "";
   if(!teks.trim()) return alert("Belum ada teks dokumen untuk disalin.");
   navigator.clipboard.writeText(teks).then(() => {
-    alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin! Silakan tekan Ctrl+V di mana saja.");
+    alert("✔ Seluruh isi dokumen (" + teks.length + " karakter) berhasil disalin ke clipboard!");
   }).catch(() => {
     const r = document.createRange();
     r.selectNodeContents(el);
@@ -902,31 +912,27 @@ window.prosesFileTerpilih = function(inp){
   const ext = f.name.split(".").pop().toLowerCase();
   const ov = document.getElementById("preview-dok-overlay");
   const isiDiv = document.getElementById("isi-dok-hud");
-  document.getElementById("judul-dok-hud").textContent = "📄 DOKUMEN TERBUKA: " + f.name;
+  document.getElementById("judul-dok-hud").textContent = "📄 AUDIT DOKUMEN: " + f.name;
 
   if(["xlsx","xls","csv"].includes(ext)){
+    if(typeof XLSX === "undefined") return alert("Pustaka Excel sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
-      try {
-        const wb = XLSX.read(e.target.result, {type:"array"});
-        let gabungan = "";
-        wb.SheetNames.forEach(sh => {
-          gabungan += "<h4 style='color:#fbbf24;margin:10px 0 6px 0;'>Sheet: " + sh + "</h4>" + XLSX.utils.sheet_to_html(wb.Sheets[sh]);
-        });
-        isiDiv.innerHTML = "<style>#isi-dok-hud table{width:100%;border-collapse:collapse;margin-bottom:12px;} #isi-dok-hud td,#isi-dok-hud th{border:1px solid #334155;padding:6px;text-align:left;}</style>" + gabungan;
-        ov.style.display = "block";
-      } catch(err){
-        const rt = new FileReader();
-        rt.onload = ev => { isiDiv.innerHTML = ev.target.result; ov.style.display = "block"; };
-        rt.readAsText(f);
-      }
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
+      let gabungan = "";
+      wb.SheetNames.forEach(sh => {
+        gabungan += "<h4 style='color:#fbbf24;margin:10px 0 6px 0;'>Sheet: " + sh + "</h4>" + XLSX.utils.sheet_to_html(wb.Sheets[sh]);
+      });
+      isiDiv.innerHTML = "<style>#isi-dok-hud table{width:100%;border-collapse:collapse;background:rgba(2,8,19,0.65);margin-bottom:12px;} #isi-dok-hud td,#isi-dok-hud th{border:1px solid #334155;padding:6px;text-align:left;}</style>" + gabungan;
+      ov.style.display = "block";
     };
     r.readAsArrayBuffer(f);
   } else if(ext === "docx"){
+    if(typeof mammoth === "undefined") return alert("Pustaka Word sedang dimuat, tunggu 2 detik lalu pilih file lagi.");
     const r = new FileReader();
     r.onload = e => {
       mammoth.convertToHtml({arrayBuffer: e.target.result}).then(res => {
-        isiDiv.innerHTML = res.value;
+        isiDiv.innerHTML = "<div style='background:rgba(2,8,19,0.65);padding:12px;border-radius:6px;'>" + res.value + "</div>";
         ov.style.display = "block";
       });
     };
@@ -949,4 +955,3 @@ window.prosesFileTerpilih = function(inp){
 };
 </script>
 </body>
-</html>
