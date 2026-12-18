@@ -955,5 +955,52 @@ window.prosesFileTerpilih = function(inp){
   inp.value = "";
 };
 </script>
-<canvas id="holo-laba-depan" style="position:fixed;inset:0;z-index:9990;pointer-events:none;"></canvas><script>(function(){const c=document.getElementById("holo-laba-depan");const ctx=c.getContext("2d");let w=c.width=window.innerWidth,h=c.height=window.innerHeight;window.addEventListener("resize",()=>{w=c.width=window.innerWidth;h=c.height=window.innerHeight;});const dots=new Array();for(let i=0;i<110;i++){const phi=Math.acos(-1+(2*i)/110);const theta=Math.sqrt(110*Math.PI)*phi;dots.push({phi:phi,theta:theta});}let rot=0;function anim(){ctx.clearRect(0,0,w,h);rot+=0.01;const cx=w*0.44,cy=h*0.56,r=Math.min(w,h)*0.19;ctx.shadowColor="#10b981";ctx.shadowBlur=8;const pts=dots.map(d=>({x:cx+r*Math.cos(d.theta+rot)*Math.sin(d.phi),y:cy+r*Math.cos(d.phi),z:r*Math.sin(d.theta+rot)*Math.sin(d.phi)}));for(let i=0;i<pts.length;i++){if(pts[i].z<-r*0.2)continue;ctx.fillStyle="rgba(16,255,155,0.85)";ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,2.2,0,Math.PI*2);ctx.fill();for(let j=i+1;j<pts.length;j++){if(pts[j].z<-r*0.2)continue;const dist=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(dist<55){ctx.strokeStyle="rgba(16,255,155,"+(0.45*(1-dist/55))+")";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}ctx.shadowBlur=0;requestAnimationFrame(anim);}anim();})();</script>
+
+<canvas id="holo-laba-depan" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;"></canvas>
+<script>
+(function(){
+  const c = document.getElementById("holo-laba-depan");
+  if(!c) return;
+  const ctx = c.getContext("2d");
+  let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+  window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
+  const dots = new Array();
+  const total = 110;
+  for(let i=0;i<total;i++){
+    const phi = Math.acos(-1 + (2*i)/total);
+    const theta = Math.sqrt(total * Math.PI) * phi;
+    dots.push({phi: phi, theta: theta});
+  }
+  let rot = 0;
+  function anim(){
+    ctx.clearRect(0,0,w,h);
+    rot += 0.01;
+    const cx = w * 0.44, cy = h * 0.56, r = Math.min(w,h) * 0.19;
+    ctx.shadowColor = "#10b981";
+    ctx.shadowBlur = 10;
+    const pts = dots.map(d => ({
+      x: cx + r * Math.cos(d.theta + rot) * Math.sin(d.phi),
+      y: cy + r * Math.cos(d.phi),
+      z: r * Math.sin(d.theta + rot) * Math.sin(d.phi)
+    }));
+    for(let i=0;i<pts.length;i++){
+      if(pts[i].z < -r*0.2) continue;
+      ctx.fillStyle = "rgba(16, 255, 155, 0.9)";
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2.3, 0, Math.PI*2); ctx.fill();
+      for(let j=i+1;j<pts.length;j++){
+        if(pts[j].z < -r*0.2) continue;
+        const dist = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+        if(dist < 56){
+          ctx.strokeStyle = "rgba(16, 255, 155, " + (0.48 * (1 - dist/56)) + ")";
+          ctx.lineWidth = 1.15;
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(anim);
+  }
+  anim();
+})();
+</script>
 </body>
