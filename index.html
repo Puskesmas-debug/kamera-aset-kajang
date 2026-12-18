@@ -24,6 +24,7 @@
   th, td{border:1px solid rgba(30,41,59,0.9);padding:8px;text-align:left;vertical-align:middle;}
   th{background:rgba(15,23,42,0.8);color:#38bdf8;}
   .badge{background:#0284c7;color:#fff;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:bold;}
+.hidden-view{display:none !important;}
 </style>
 </head>
 <body>
@@ -105,7 +106,7 @@
 </div>
 
 
-  <div id="view-audit" style="display:none;grid-template-columns:1fr 360px;gap:14px;">
+  <div id="view-audit" class="hidden-view" style="grid-template-columns:1fr 360px;gap:14px;">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
         <b style="color:#38bdf8;font-size:14px;">🕷️ FAJUM FULL-SCREEN PREDATOR HUD — PEMINDAI KODE & DOKUMEN</b>
@@ -147,8 +148,8 @@ function aturToken(){
 let modeAuditAktif = false;
 function gantiLayarUtama(){
   modeAuditAktif = !modeAuditAktif;
-  document.getElementById("view-aset").style.display = modeAuditAktif ? "none" : "grid";
-  document.getElementById("view-audit").style.display = modeAuditAktif ? "grid" : "none";
+  document.getElementById("view-aset").classList.toggle("hidden-view", modeAuditAktif);
+  document.getElementById("view-audit").classList.toggle("hidden-view", !modeAuditAktif);
   document.getElementById("btn-switch-hud").textContent = modeAuditAktif ? "📷 Kembali ke Kamera Aset Keluar" : "🕷️ Layar Audit Utama & AI";
 }
 function muatFileWeb(inp){
@@ -397,8 +398,8 @@ function unduhWord(kat){
 let modeAuditAktif = false;
 function gantiLayarUtama(){
   modeAuditAktif = !modeAuditAktif;
-  document.getElementById("view-aset").style.display = modeAuditAktif ? "none" : "grid";
-  document.getElementById("view-audit").style.display = modeAuditAktif ? "grid" : "none";
+  document.getElementById("view-aset").classList.toggle("hidden-view", modeAuditAktif);
+  document.getElementById("view-audit").classList.toggle("hidden-view", !modeAuditAktif);
   document.getElementById("btn-switch-hud").textContent = modeAuditAktif ? "📷 Kembali ke Kamera Aset Keluar" : "🕷️ Layar Audit Utama & AI";
 }
 function muatFileWeb(inp){
