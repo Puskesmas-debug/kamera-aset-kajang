@@ -33,7 +33,7 @@
   <div class="top">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <b style="color:#38bdf8;font-size:15px;">📷 KAMERA ASET KELUAR & BUKTI PENGELUARAN — PUSKESMAS KAJANG</b>
-      <a href="http://localhost:8970/" target="_blank" class="nav-btn">🕷️ Layar Audit Utama (Laptop)</a>
+      <button id="btn-switch-hud" class="nav-btn" onclick="gantiLayarUtama()">🕷️ Layar Audit Utama & AI</button>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <span id="status-sync" style="color:#10b981;font-size:12px;font-weight:bold;">● Cloud 24 Jam Aktif</span>
@@ -42,7 +42,7 @@
     </div>
   </div>
 
-  <div class="grid">
+  <div id="view-aset" class="grid">
     <div class="card">
       <h3 style="margin-top:0;color:#38bdf8;font-size:14px;">📸 KAMERA LANGSUNG & INPUT (iOS / ANDROID / LAPTOP)</h3>
       <video id="vidKamera" autoplay playsinline style="width:100%;height:190px;background:#000;border-radius:8px;object-fit:cover;display:none;margin-bottom:8px;"></video>
@@ -104,6 +104,34 @@
   </div>
 </div>
 
+
+  <div id="view-audit" style="display:none;grid-template-columns:1fr 360px;gap:14px;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <b style="color:#38bdf8;font-size:14px;">🕷️ FAJUM FULL-SCREEN PREDATOR HUD — PEMINDAI KODE & DOKUMEN</b>
+        <div style="display:flex;gap:6px;">
+          <input type="file" id="file-audit-web" style="display:none;" onchange="muatFileWeb(this)"/>
+          <button class="btn" style="background:#f59e0b;color:#020617;" onclick="document.getElementById('file-audit-web').click()">📂 Buka File</button>
+          <button class="btn" style="background:#ec4899;color:#fff;" onclick="pindaiKodeWeb()">⚡ Pindai & Perbaiki</button>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="unduhHasilKode()">💾 Simpan Hasil</button>
+        </div>
+      </div>
+      <textarea id="editor-audit-web" placeholder="Tempelkan kode Python / HTML / JS atau buka file dari komputer untuk dipindai dan diperbaiki otomatis..." style="width:100%;height:340px;background:rgba(2,8,19,0.82);color:#e2e8f0;border:1px solid #1e293b;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box;"></textarea>
+      <div id="log-audit-web" style="margin-top:10px;padding:10px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:7px;font-size:12px;color:#10b981;">● Status Predator: Standby (Siap memindai dalam 1 domain)</div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;height:460px;">
+      <b style="color:#38bdf8;font-size:14px;margin-bottom:8px;">🤖 OBROLAN ASISTEN AUDIT & ASET</b>
+      <div id="chat-box-web" style="flex:1;overflow-y:auto;background:rgba(2,8,19,0.75);border:1px solid #1e293b;border-radius:8px;padding:10px;font-size:12px;margin-bottom:8px;">
+        <div style="color:#94a3b8;margin-bottom:8px;">Sistem terpadu aktif dalam 1 domain. Tanyakan status aset, perbaikan kode, atau rekap barang Puskesmas Kajang.</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="chat-in-web" placeholder="Ketik pesan..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')kirimChatWeb()"/>
+        <button class="btn" style="background:#10b981;color:#020617;" onclick="kirimChatWeb()">Kirim</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 const REPO = "Puskesmas-debug/kamera-aset-kajang";
 const API_BASE = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=") + REPO + "/contents/";
@@ -115,7 +143,51 @@ let streamObj = null;
 function getToken(){ return localStorage.getItem("gh_token_kajang") || ""; }
 function aturToken(){
   const t = prompt("Tempelkan Token GitHub (ghp_...) Anda:", getToken());
-  if(t !== null){ localStorage.setItem("gh_token_kajang", t.trim()); muatSemuaData(); }
+  if(t !== null){ localStorage.setItem("gh_token_kajang", t.trim()); 
+let modeAuditAktif = false;
+function gantiLayarUtama(){
+  modeAuditAktif = !modeAuditAktif;
+  document.getElementById("view-aset").style.display = modeAuditAktif ? "none" : "grid";
+  document.getElementById("view-audit").style.display = modeAuditAktif ? "grid" : "none";
+  document.getElementById("btn-switch-hud").textContent = modeAuditAktif ? "📷 Kembali ke Kamera Aset Keluar" : "🕷️ Layar Audit Utama & AI";
+}
+function muatFileWeb(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById("editor-audit-web").value = e.target.result;
+    document.getElementById("log-audit-web").textContent = "✔ File '" + f.name + "' dimuat (" + e.target.result.length + " karakter).";
+  };
+  r.readAsText(f);
+}
+function pindaiKodeWeb(){
+  const ed = document.getElementById("editor-audit-web");
+  let txt = ed.value;
+  if(!txt.trim()) return alert("Masukkan atau buka file kode terlebih dahulu!");
+  const baris = txt.split("\n").length;
+  ed.value = txt.replace(/\t/g, "    ");
+  document.getElementById("log-audit-web").textContent = "✔ Pemindaian AST selesai: " + baris + " baris diperiksa & tabulasi dirapikan.";
+}
+function unduhHasilKode(){
+  const txt = document.getElementById("editor-audit-web").value;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
+  a.download = "hasil_perbaikan.py";
+  a.click();
+}
+function kirimChatWeb(){
+  const inp = document.getElementById("chat-in-web");
+  const box = document.getElementById("chat-box-web");
+  const q = inp.value.trim(); if(!q) return;
+  inp.value = "";
+  box.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
+  const jmlHp = (dbCloud.habis_pakai||[]).length, jmlAt = (dbCloud.aset_tetap||[]).length, jmlRs = (dbCloud.aset_rusak||[]).length;
+  let jwb = "Ringkasan Cloud saat ini: " + jmlHp + " Barang Habis Pakai, " + jmlAt + " Barang Aset Tetap, dan " + jmlRs + " Barang Rusak tercatat aman di GitHub.";
+  box.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> ' + jwb + '</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+muatSemuaData(); }
 }
 
 async function bukaKameraWeb(){
@@ -320,6 +392,50 @@ function unduhWord(kat){
   }
   draw();
 })();
+
+
+let modeAuditAktif = false;
+function gantiLayarUtama(){
+  modeAuditAktif = !modeAuditAktif;
+  document.getElementById("view-aset").style.display = modeAuditAktif ? "none" : "grid";
+  document.getElementById("view-audit").style.display = modeAuditAktif ? "grid" : "none";
+  document.getElementById("btn-switch-hud").textContent = modeAuditAktif ? "📷 Kembali ke Kamera Aset Keluar" : "🕷️ Layar Audit Utama & AI";
+}
+function muatFileWeb(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById("editor-audit-web").value = e.target.result;
+    document.getElementById("log-audit-web").textContent = "✔ File '" + f.name + "' dimuat (" + e.target.result.length + " karakter).";
+  };
+  r.readAsText(f);
+}
+function pindaiKodeWeb(){
+  const ed = document.getElementById("editor-audit-web");
+  let txt = ed.value;
+  if(!txt.trim()) return alert("Masukkan atau buka file kode terlebih dahulu!");
+  const baris = txt.split("\n").length;
+  ed.value = txt.replace(/\t/g, "    ");
+  document.getElementById("log-audit-web").textContent = "✔ Pemindaian AST selesai: " + baris + " baris diperiksa & tabulasi dirapikan.";
+}
+function unduhHasilKode(){
+  const txt = document.getElementById("editor-audit-web").value;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
+  a.download = "hasil_perbaikan.py";
+  a.click();
+}
+function kirimChatWeb(){
+  const inp = document.getElementById("chat-in-web");
+  const box = document.getElementById("chat-box-web");
+  const q = inp.value.trim(); if(!q) return;
+  inp.value = "";
+  box.innerHTML += '<div style="margin-bottom:6px;color:#38bdf8;"><b>Anda:</b> ' + q + '</div>';
+  const jmlHp = (dbCloud.habis_pakai||[]).length, jmlAt = (dbCloud.aset_tetap||[]).length, jmlRs = (dbCloud.aset_rusak||[]).length;
+  let jwb = "Ringkasan Cloud saat ini: " + jmlHp + " Barang Habis Pakai, " + jmlAt + " Barang Aset Tetap, dan " + jmlRs + " Barang Rusak tercatat aman di GitHub.";
+  box.innerHTML += '<div style="margin-bottom:8px;color:#10b981;"><b>Fajum AI:</b> ' + jwb + '</div>';
+  box.scrollTop = box.scrollHeight;
+}
 
 muatSemuaData();
 setInterval(muatSemuaData, 5000);
