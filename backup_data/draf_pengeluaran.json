@@ -1,92 +1,41 @@
 {
   "habis_pakai": [
     {
-      "id": "20261217_220210_21",
-      "tanggal": "17-12-2026 22:02:10",
+      "id": "20261219_154949_55",
+      "tanggal": "19-12-2026 15:49:49",
       "tahun": "2026",
-      "nama": "Objek Berlabel: Objek Terdeteksi",
-      "ukuran": "Tinggi ±37 cm × Lebar ±28 cm | Tinggi/Vertikal (Sedang)",
+      "nama": "Objek Berlabel: Hello! snypy your. beanspu",
+      "ukuran": "Tinggi ±2 cm × Lebar ±16 cm | Persegi Panjang (Kecil)",
       "jumlah": "1",
       "satuan": "Unit",
-      "pengambil": "f",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_220210_21.jpg"
-    },
-    {
-      "id": "20261217_221440_88",
-      "tanggal": "17-12-2026 22:14:40",
-      "tahun": "2026",
-      "nama": "Objek Berlabel: Objek Terdeteksi",
-      "ukuran": "Tinggi ±54 cm × Lebar ±41 cm | Tinggi/Vertikal (Besar)",
-      "jumlah": "1",
-      "satuan": "Unit",
-      "pengambil": "jjj",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_221440_88.jpg"
-    },
-    {
-      "id": "20261217_222200_27",
-      "tanggal": "17-12-2026 22:22:00",
-      "tahun": "2026",
-      "nama": "Objek Berlabel: Objek Terdeteksi",
-      "ukuran": "Tinggi ±73 cm × Lebar ±24 cm | Tinggi/Vertikal (Sedang)",
-      "jumlah": "1",
-      "satuan": "Unit",
-      "pengambil": "qqq",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_222200_27.jpg"
-    },
-    {
-      "id": "20261217_223107_85",
-      "tanggal": "17-12-2026 22:31:07",
-      "tahun": "2026",
-      "nama": "Objek Berlabel: Objek Terdeteksi",
-      "ukuran": "Tinggi ±34 cm × Lebar ±14 cm | Tinggi/Vertikal (Kecil)",
-      "jumlah": "1",
-      "satuan": "Unit",
-      "pengambil": "q1111",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_223107_85.jpg"
-    },
-    {
-      "id": "20261217_232503_30",
-      "tanggal": "17-12-2026 23:25:03",
-      "tahun": "2026",
-      "nama": "Objek Berlabel: CAG",
-      "ukuran": "Tinggi ±4 cm × Lebar ±3 cm | Tinggi/Vertikal (Kecil)",
-      "jumlah": "1",
-      "satuan": "Unit",
-      "pengambil": "sss",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_232503_30.jpg"
+      "pengambil": "fffffff",
+      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261219_154949_55.jpg"
     }
   ],
   "aset_tetap": [
     {
-      "id": "20261217_174931",
-      "tanggal": "17-12-2026 17:49",
-      "nama": "Barang Inventaris - ROBOT - (Kotak/Simetris, Besar)",
+      "id": "20261218_180321_69",
+      "tanggal": "18-12-2026 18:03:21",
+      "tahun": "2026",
+      "nama": "Mouse Laptop / Komputer (Merk/Label: ROBOT ModalM210 KCEOT)",
+      "ukuran": "Tinggi ±54 cm × Lebar ±30 cm | Tinggi/Vertikal (Sedang)",
       "jumlah": "1",
       "satuan": "Unit",
-      "pengambil": "fajri",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_174931.jpg"
-    },
-    {
-      "id": "20261217_175021",
-      "tanggal": "17-12-2026 17:50",
-      "nama": "Barang Inventaris - ROBOT - (Kotak/Simetris, Besar)",
-      "jumlah": "1",
-      "satuan": "Unit",
-      "pengambil": "fajri",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261217_175021.jpg"
+      "pengambil": "dddd",
+      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261218_180321_69.jpg"
     }
   ],
   "aset_rusak": [
     {
-      "id": "20261218_144650_38",
-      "tanggal": "18-12-2026 14:46:50",
+      "id": "20261218_211012_30",
+      "tanggal": "18-12-2026 21:10:12",
       "tahun": "2026",
-      "nama": "Objek Berlabel: Objek Terdeteksi",
-      "ukuran": "Tinggi ±11 cm × Lebar ±10 cm | Kotak/Simetris (Kecil)",
+      "nama": "Objek Berlabel: TEMUKAN KODE BERHADIAH em",
+      "ukuran": "Tinggi ±4 cm × Lebar ±3 cm | Tinggi/Vertikal (Kecil)",
       "jumlah": "1",
       "satuan": "Unit",
-      "pengambil": "anto",
-      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261218_144650_38.jpg"
+      "pengambil": "eee",
+      "foto": "D:\\Audit_TI\\Bukti_Aset_Keluar\\Foto\\aset_20261218_211012_30.jpg"
     }
   ]
 }
